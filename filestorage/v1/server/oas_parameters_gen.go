@@ -1088,6 +1088,156 @@ func decodeGetMountTargetParams(args [2]string, argsEscaped bool, r *http.Reques
 	return params, nil
 }
 
+// IssueMountSessionParams is parameters of issue-mount-session operation.
+type IssueMountSessionParams struct {
+	// File system TypeID.
+	FileSystemId FileSystemId
+	// Mount target TypeID.
+	MountTargetId MountTargetId
+}
+
+func unpackIssueMountSessionParams(packed middleware.Parameters) (params IssueMountSessionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "fileSystemId",
+			In:   "path",
+		}
+		params.FileSystemId = packed[key].(FileSystemId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "mountTargetId",
+			In:   "path",
+		}
+		params.MountTargetId = packed[key].(MountTargetId)
+	}
+	return params
+}
+
+func decodeIssueMountSessionParams(args [2]string, argsEscaped bool, r *http.Request) (params IssueMountSessionParams, _ error) {
+	// Decode path: fileSystemId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "fileSystemId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotFileSystemIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFileSystemIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.FileSystemId = FileSystemId(paramsDotFileSystemIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.FileSystemId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "fileSystemId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: mountTargetId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "mountTargetId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotMountTargetIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotMountTargetIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.MountTargetId = MountTargetId(paramsDotMountTargetIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.MountTargetId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "mountTargetId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ListAccessPointsParams is parameters of list-access-points operation.
 type ListAccessPointsParams struct {
 	// File system TypeID.
@@ -1892,6 +2042,72 @@ func decodeListMountTargetsParams(args [1]string, argsEscaped bool, r *http.Requ
 		return params, &ogenerrors.DecodeParamError{
 			Name: "page_size",
 			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// RevokeMountSessionParams is parameters of revoke-mount-session operation.
+type RevokeMountSessionParams struct {
+	// Mount session TypeID.
+	MountSessionId string
+}
+
+func unpackRevokeMountSessionParams(packed middleware.Parameters) (params RevokeMountSessionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "mountSessionId",
+			In:   "path",
+		}
+		params.MountSessionId = packed[key].(string)
+	}
+	return params
+}
+
+func decodeRevokeMountSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params RevokeMountSessionParams, _ error) {
+	// Decode path: mountSessionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "mountSessionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.MountSessionId = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "mountSessionId",
+			In:   "path",
 			Err:  err,
 		}
 	}

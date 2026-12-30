@@ -39,6 +39,12 @@ var (
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 	}
+	rn12AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type",
+	}
+	rn15AllowedHeaders = map[string]string{
+		"DELETE": "Authorization",
+	}
 )
 
 func (s *Server) cutPrefix(path string) (string, bool) {
@@ -80,69 +86,38 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/api/v1/file-systems"
+		case '/': // Prefix: "/api/v1/"
 
-			if l := len("/api/v1/file-systems"); len(elem) >= l && elem[0:l] == "/api/v1/file-systems" {
+			if l := len("/api/v1/"); len(elem) >= l && elem[0:l] == "/api/v1/" {
 				elem = elem[l:]
 			} else {
 				break
 			}
 
 			if len(elem) == 0 {
-				switch r.Method {
-				case "GET":
-					s.handleListFileSystemsRequest([0]string{}, elemIsEscaped, w, r)
-				case "POST":
-					s.handleCreateFileSystemRequest([0]string{}, elemIsEscaped, w, r)
-				default:
-					s.notAllowed(w, r, notAllowedParams{
-						allowedMethods: "GET,POST",
-						allowedHeaders: rn7AllowedHeaders,
-						acceptPost:     "application/json",
-						acceptPatch:    "",
-					})
-				}
-
-				return
+				break
 			}
 			switch elem[0] {
-			case '/': // Prefix: "/"
+			case 'f': // Prefix: "file-systems"
 
-				if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+				if l := len("file-systems"); len(elem) >= l && elem[0:l] == "file-systems" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
-				// Param: "fileSystemId"
-				// Match until "/"
-				idx := strings.IndexByte(elem, '/')
-				if idx < 0 {
-					idx = len(elem)
-				}
-				args[0] = elem[:idx]
-				elem = elem[idx:]
-
 				if len(elem) == 0 {
 					switch r.Method {
-					case "DELETE":
-						s.handleDeleteFileSystemRequest([1]string{
-							args[0],
-						}, elemIsEscaped, w, r)
 					case "GET":
-						s.handleGetFileSystemRequest([1]string{
-							args[0],
-						}, elemIsEscaped, w, r)
-					case "PATCH":
-						s.handleUpdateFileSystemRequest([1]string{
-							args[0],
-						}, elemIsEscaped, w, r)
+						s.handleListFileSystemsRequest([0]string{}, elemIsEscaped, w, r)
+					case "POST":
+						s.handleCreateFileSystemRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
-							allowedMethods: "DELETE,GET,PATCH",
-							allowedHeaders: rn2AllowedHeaders,
-							acceptPost:     "",
-							acceptPatch:    "application/json",
+							allowedMethods: "GET,POST",
+							allowedHeaders: rn7AllowedHeaders,
+							acceptPost:     "application/json",
+							acceptPatch:    "",
 						})
 					}
 
@@ -157,74 +132,76 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						break
 					}
 
+					// Param: "fileSystemId"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
 					if len(elem) == 0 {
-						break
+						switch r.Method {
+						case "DELETE":
+							s.handleDeleteFileSystemRequest([1]string{
+								args[0],
+							}, elemIsEscaped, w, r)
+						case "GET":
+							s.handleGetFileSystemRequest([1]string{
+								args[0],
+							}, elemIsEscaped, w, r)
+						case "PATCH":
+							s.handleUpdateFileSystemRequest([1]string{
+								args[0],
+							}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, notAllowedParams{
+								allowedMethods: "DELETE,GET,PATCH",
+								allowedHeaders: rn2AllowedHeaders,
+								acceptPost:     "",
+								acceptPatch:    "application/json",
+							})
+						}
+
+						return
 					}
 					switch elem[0] {
-					case 'a': // Prefix: "access-points"
+					case '/': // Prefix: "/"
 
-						if l := len("access-points"); len(elem) >= l && elem[0:l] == "access-points" {
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							switch r.Method {
-							case "GET":
-								s.handleListAccessPointsRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							case "POST":
-								s.handleCreateAccessPointRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET,POST",
-									allowedHeaders: rn3AllowedHeaders,
-									acceptPost:     "application/json",
-									acceptPatch:    "",
-								})
-							}
-
-							return
+							break
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case 'a': // Prefix: "access-points"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("access-points"); len(elem) >= l && elem[0:l] == "access-points" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "accessPointId"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[1] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
 								switch r.Method {
-								case "DELETE":
-									s.handleDeleteAccessPointRequest([2]string{
-										args[0],
-										args[1],
-									}, elemIsEscaped, w, r)
 								case "GET":
-									s.handleGetAccessPointRequest([2]string{
+									s.handleListAccessPointsRequest([1]string{
 										args[0],
-										args[1],
+									}, elemIsEscaped, w, r)
+								case "POST":
+									s.handleCreateAccessPointRequest([1]string{
+										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,GET",
-										allowedHeaders: rn5AllowedHeaders,
-										acceptPost:     "",
+										allowedMethods: "GET,POST",
+										allowedHeaders: rn3AllowedHeaders,
+										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
 								}
@@ -232,114 +209,222 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								return
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/file-sessions"
+							case '/': // Prefix: "/"
 
-								if l := len("/file-sessions"); len(elem) >= l && elem[0:l] == "/file-sessions" {
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
+								// Param: "accessPointId"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[1] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									// Leaf node.
 									switch r.Method {
-									case "POST":
-										s.handleCreateFileSessionRequest([2]string{
+									case "DELETE":
+										s.handleDeleteAccessPointRequest([2]string{
+											args[0],
+											args[1],
+										}, elemIsEscaped, w, r)
+									case "GET":
+										s.handleGetAccessPointRequest([2]string{
 											args[0],
 											args[1],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "POST",
-											allowedHeaders: rn6AllowedHeaders,
-											acceptPost:     "application/json",
+											allowedMethods: "DELETE,GET",
+											allowedHeaders: rn5AllowedHeaders,
+											acceptPost:     "",
 											acceptPatch:    "",
 										})
 									}
 
 									return
 								}
+								switch elem[0] {
+								case '/': // Prefix: "/file-sessions"
+
+									if l := len("/file-sessions"); len(elem) >= l && elem[0:l] == "/file-sessions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "POST":
+											s.handleCreateFileSessionRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "POST",
+												allowedHeaders: rn6AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
 
 							}
 
-						}
+						case 'm': // Prefix: "mount-targets"
 
-					case 'm': // Prefix: "mount-targets"
-
-						if l := len("mount-targets"); len(elem) >= l && elem[0:l] == "mount-targets" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch r.Method {
-							case "GET":
-								s.handleListMountTargetsRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							case "POST":
-								s.handleCreateMountTargetRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET,POST",
-									allowedHeaders: rn9AllowedHeaders,
-									acceptPost:     "application/json",
-									acceptPatch:    "",
-								})
-							}
-
-							return
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("mount-targets"); len(elem) >= l && elem[0:l] == "mount-targets" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "mountTargetId"
-							// Leaf parameter, slashes are prohibited
-							idx := strings.IndexByte(elem, '/')
-							if idx >= 0 {
-								break
-							}
-							args[1] = elem
-							elem = ""
-
 							if len(elem) == 0 {
-								// Leaf node.
 								switch r.Method {
-								case "DELETE":
-									s.handleDeleteMountTargetRequest([2]string{
-										args[0],
-										args[1],
-									}, elemIsEscaped, w, r)
 								case "GET":
-									s.handleGetMountTargetRequest([2]string{
+									s.handleListMountTargetsRequest([1]string{
 										args[0],
-										args[1],
+									}, elemIsEscaped, w, r)
+								case "POST":
+									s.handleCreateMountTargetRequest([1]string{
+										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,GET",
-										allowedHeaders: rn11AllowedHeaders,
-										acceptPost:     "",
+										allowedMethods: "GET,POST",
+										allowedHeaders: rn9AllowedHeaders,
+										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
 								}
 
 								return
 							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "mountTargetId"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[1] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch r.Method {
+									case "DELETE":
+										s.handleDeleteMountTargetRequest([2]string{
+											args[0],
+											args[1],
+										}, elemIsEscaped, w, r)
+									case "GET":
+										s.handleGetMountTargetRequest([2]string{
+											args[0],
+											args[1],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "DELETE,GET",
+											allowedHeaders: rn11AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/mount-sessions"
+
+									if l := len("/mount-sessions"); len(elem) >= l && elem[0:l] == "/mount-sessions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "POST":
+											s.handleIssueMountSessionRequest([2]string{
+												args[0],
+												args[1],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "POST",
+												allowedHeaders: rn12AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								}
+
+							}
 
 						}
 
 					}
 
+				}
+
+			case 'm': // Prefix: "mount-sessions/"
+
+				if l := len("mount-sessions/"); len(elem) >= l && elem[0:l] == "mount-sessions/" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				// Param: "mountSessionId"
+				// Leaf parameter, slashes are prohibited
+				idx := strings.IndexByte(elem, '/')
+				if idx >= 0 {
+					break
+				}
+				args[0] = elem
+				elem = ""
+
+				if len(elem) == 0 {
+					// Leaf node.
+					switch r.Method {
+					case "DELETE":
+						s.handleRevokeMountSessionRequest([1]string{
+							args[0],
+						}, elemIsEscaped, w, r)
+					default:
+						s.notAllowed(w, r, notAllowedParams{
+							allowedMethods: "DELETE",
+							allowedHeaders: rn15AllowedHeaders,
+							acceptPost:     "",
+							acceptPatch:    "",
+						})
+					}
+
+					return
 				}
 
 			}
@@ -430,84 +515,45 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/api/v1/file-systems"
+		case '/': // Prefix: "/api/v1/"
 
-			if l := len("/api/v1/file-systems"); len(elem) >= l && elem[0:l] == "/api/v1/file-systems" {
+			if l := len("/api/v1/"); len(elem) >= l && elem[0:l] == "/api/v1/" {
 				elem = elem[l:]
 			} else {
 				break
 			}
 
 			if len(elem) == 0 {
-				switch method {
-				case "GET":
-					r.name = ListFileSystemsOperation
-					r.summary = "List file systems"
-					r.operationID = "list-file-systems"
-					r.operationGroup = ""
-					r.pathPattern = "/api/v1/file-systems"
-					r.args = args
-					r.count = 0
-					return r, true
-				case "POST":
-					r.name = CreateFileSystemOperation
-					r.summary = "Create a file system"
-					r.operationID = "create-file-system"
-					r.operationGroup = ""
-					r.pathPattern = "/api/v1/file-systems"
-					r.args = args
-					r.count = 0
-					return r, true
-				default:
-					return
-				}
+				break
 			}
 			switch elem[0] {
-			case '/': // Prefix: "/"
+			case 'f': // Prefix: "file-systems"
 
-				if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+				if l := len("file-systems"); len(elem) >= l && elem[0:l] == "file-systems" {
 					elem = elem[l:]
 				} else {
 					break
 				}
 
-				// Param: "fileSystemId"
-				// Match until "/"
-				idx := strings.IndexByte(elem, '/')
-				if idx < 0 {
-					idx = len(elem)
-				}
-				args[0] = elem[:idx]
-				elem = elem[idx:]
-
 				if len(elem) == 0 {
 					switch method {
-					case "DELETE":
-						r.name = DeleteFileSystemOperation
-						r.summary = "Delete a file system"
-						r.operationID = "delete-file-system"
-						r.operationGroup = ""
-						r.pathPattern = "/api/v1/file-systems/{fileSystemId}"
-						r.args = args
-						r.count = 1
-						return r, true
 					case "GET":
-						r.name = GetFileSystemOperation
-						r.summary = "Get a file system"
-						r.operationID = "get-file-system"
+						r.name = ListFileSystemsOperation
+						r.summary = "List file systems"
+						r.operationID = "list-file-systems"
 						r.operationGroup = ""
-						r.pathPattern = "/api/v1/file-systems/{fileSystemId}"
+						r.pathPattern = "/api/v1/file-systems"
 						r.args = args
-						r.count = 1
+						r.count = 0
 						return r, true
-					case "PATCH":
-						r.name = UpdateFileSystemOperation
-						r.summary = "Update a file system"
-						r.operationID = "update-file-system"
+					case "POST":
+						r.name = CreateFileSystemOperation
+						r.summary = "Create a file system"
+						r.operationID = "create-file-system"
 						r.operationGroup = ""
-						r.pathPattern = "/api/v1/file-systems/{fileSystemId}"
+						r.pathPattern = "/api/v1/file-systems"
 						r.args = args
-						r.count = 1
+						r.count = 0
 						return r, true
 					default:
 						return
@@ -522,102 +568,128 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						break
 					}
 
+					// Param: "fileSystemId"
+					// Match until "/"
+					idx := strings.IndexByte(elem, '/')
+					if idx < 0 {
+						idx = len(elem)
+					}
+					args[0] = elem[:idx]
+					elem = elem[idx:]
+
 					if len(elem) == 0 {
-						break
+						switch method {
+						case "DELETE":
+							r.name = DeleteFileSystemOperation
+							r.summary = "Delete a file system"
+							r.operationID = "delete-file-system"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/file-systems/{fileSystemId}"
+							r.args = args
+							r.count = 1
+							return r, true
+						case "GET":
+							r.name = GetFileSystemOperation
+							r.summary = "Get a file system"
+							r.operationID = "get-file-system"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/file-systems/{fileSystemId}"
+							r.args = args
+							r.count = 1
+							return r, true
+						case "PATCH":
+							r.name = UpdateFileSystemOperation
+							r.summary = "Update a file system"
+							r.operationID = "update-file-system"
+							r.operationGroup = ""
+							r.pathPattern = "/api/v1/file-systems/{fileSystemId}"
+							r.args = args
+							r.count = 1
+							return r, true
+						default:
+							return
+						}
 					}
 					switch elem[0] {
-					case 'a': // Prefix: "access-points"
+					case '/': // Prefix: "/"
 
-						if l := len("access-points"); len(elem) >= l && elem[0:l] == "access-points" {
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = ListAccessPointsOperation
-								r.summary = "List access points"
-								r.operationID = "list-access-points"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points"
-								r.args = args
-								r.count = 1
-								return r, true
-							case "POST":
-								r.name = CreateAccessPointOperation
-								r.summary = "Create an access point"
-								r.operationID = "create-access-point"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
+							break
 						}
 						switch elem[0] {
-						case '/': // Prefix: "/"
+						case 'a': // Prefix: "access-points"
 
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("access-points"); len(elem) >= l && elem[0:l] == "access-points" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "accessPointId"
-							// Match until "/"
-							idx := strings.IndexByte(elem, '/')
-							if idx < 0 {
-								idx = len(elem)
-							}
-							args[1] = elem[:idx]
-							elem = elem[idx:]
-
 							if len(elem) == 0 {
 								switch method {
-								case "DELETE":
-									r.name = DeleteAccessPointOperation
-									r.summary = "Delete an access point"
-									r.operationID = "delete-access-point"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}"
-									r.args = args
-									r.count = 2
-									return r, true
 								case "GET":
-									r.name = GetAccessPointOperation
-									r.summary = "Get an access point"
-									r.operationID = "get-access-point"
+									r.name = ListAccessPointsOperation
+									r.summary = "List access points"
+									r.operationID = "list-access-points"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}"
+									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points"
 									r.args = args
-									r.count = 2
+									r.count = 1
+									return r, true
+								case "POST":
+									r.name = CreateAccessPointOperation
+									r.summary = "Create an access point"
+									r.operationID = "create-access-point"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points"
+									r.args = args
+									r.count = 1
 									return r, true
 								default:
 									return
 								}
 							}
 							switch elem[0] {
-							case '/': // Prefix: "/file-sessions"
+							case '/': // Prefix: "/"
 
-								if l := len("/file-sessions"); len(elem) >= l && elem[0:l] == "/file-sessions" {
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
+								// Param: "accessPointId"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[1] = elem[:idx]
+								elem = elem[idx:]
+
 								if len(elem) == 0 {
-									// Leaf node.
 									switch method {
-									case "POST":
-										r.name = CreateFileSessionOperation
-										r.summary = "Create a short-lived file access session"
-										r.operationID = "create-file-session"
+									case "DELETE":
+										r.name = DeleteAccessPointOperation
+										r.summary = "Delete an access point"
+										r.operationID = "delete-access-point"
 										r.operationGroup = ""
-										r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}/file-sessions"
+										r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}"
+										r.args = args
+										r.count = 2
+										return r, true
+									case "GET":
+										r.name = GetAccessPointOperation
+										r.summary = "Get an access point"
+										r.operationID = "get-access-point"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}"
 										r.args = args
 										r.count = 2
 										return r, true
@@ -625,91 +697,178 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										return
 									}
 								}
+								switch elem[0] {
+								case '/': // Prefix: "/file-sessions"
+
+									if l := len("/file-sessions"); len(elem) >= l && elem[0:l] == "/file-sessions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "POST":
+											r.name = CreateFileSessionOperation
+											r.summary = "Create a short-lived file access session"
+											r.operationID = "create-file-session"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}/file-sessions"
+											r.args = args
+											r.count = 2
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
 
 							}
 
-						}
+						case 'm': // Prefix: "mount-targets"
 
-					case 'm': // Prefix: "mount-targets"
-
-						if l := len("mount-targets"); len(elem) >= l && elem[0:l] == "mount-targets" {
-							elem = elem[l:]
-						} else {
-							break
-						}
-
-						if len(elem) == 0 {
-							switch method {
-							case "GET":
-								r.name = ListMountTargetsOperation
-								r.summary = "List mount targets"
-								r.operationID = "list-mount-targets"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets"
-								r.args = args
-								r.count = 1
-								return r, true
-							case "POST":
-								r.name = CreateMountTargetOperation
-								r.summary = "Create a mount target"
-								r.operationID = "create-mount-target"
-								r.operationGroup = ""
-								r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets"
-								r.args = args
-								r.count = 1
-								return r, true
-							default:
-								return
-							}
-						}
-						switch elem[0] {
-						case '/': // Prefix: "/"
-
-							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+							if l := len("mount-targets"); len(elem) >= l && elem[0:l] == "mount-targets" {
 								elem = elem[l:]
 							} else {
 								break
 							}
 
-							// Param: "mountTargetId"
-							// Leaf parameter, slashes are prohibited
-							idx := strings.IndexByte(elem, '/')
-							if idx >= 0 {
-								break
-							}
-							args[1] = elem
-							elem = ""
-
 							if len(elem) == 0 {
-								// Leaf node.
 								switch method {
-								case "DELETE":
-									r.name = DeleteMountTargetOperation
-									r.summary = "Delete a mount target"
-									r.operationID = "delete-mount-target"
-									r.operationGroup = ""
-									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}"
-									r.args = args
-									r.count = 2
-									return r, true
 								case "GET":
-									r.name = GetMountTargetOperation
-									r.summary = "Get a mount target"
-									r.operationID = "get-mount-target"
+									r.name = ListMountTargetsOperation
+									r.summary = "List mount targets"
+									r.operationID = "list-mount-targets"
 									r.operationGroup = ""
-									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}"
+									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets"
 									r.args = args
-									r.count = 2
+									r.count = 1
+									return r, true
+								case "POST":
+									r.name = CreateMountTargetOperation
+									r.summary = "Create a mount target"
+									r.operationID = "create-mount-target"
+									r.operationGroup = ""
+									r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets"
+									r.args = args
+									r.count = 1
 									return r, true
 								default:
 									return
 								}
+							}
+							switch elem[0] {
+							case '/': // Prefix: "/"
+
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								// Param: "mountTargetId"
+								// Match until "/"
+								idx := strings.IndexByte(elem, '/')
+								if idx < 0 {
+									idx = len(elem)
+								}
+								args[1] = elem[:idx]
+								elem = elem[idx:]
+
+								if len(elem) == 0 {
+									switch method {
+									case "DELETE":
+										r.name = DeleteMountTargetOperation
+										r.summary = "Delete a mount target"
+										r.operationID = "delete-mount-target"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}"
+										r.args = args
+										r.count = 2
+										return r, true
+									case "GET":
+										r.name = GetMountTargetOperation
+										r.summary = "Get a mount target"
+										r.operationID = "get-mount-target"
+										r.operationGroup = ""
+										r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}"
+										r.args = args
+										r.count = 2
+										return r, true
+									default:
+										return
+									}
+								}
+								switch elem[0] {
+								case '/': // Prefix: "/mount-sessions"
+
+									if l := len("/mount-sessions"); len(elem) >= l && elem[0:l] == "/mount-sessions" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "POST":
+											r.name = IssueMountSessionOperation
+											r.summary = "Authorize or renew an NFS mount session"
+											r.operationID = "issue-mount-session"
+											r.operationGroup = ""
+											r.pathPattern = "/api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}/mount-sessions"
+											r.args = args
+											r.count = 2
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
 							}
 
 						}
 
 					}
 
+				}
+
+			case 'm': // Prefix: "mount-sessions/"
+
+				if l := len("mount-sessions/"); len(elem) >= l && elem[0:l] == "mount-sessions/" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				// Param: "mountSessionId"
+				// Leaf parameter, slashes are prohibited
+				idx := strings.IndexByte(elem, '/')
+				if idx >= 0 {
+					break
+				}
+				args[0] = elem
+				elem = ""
+
+				if len(elem) == 0 {
+					// Leaf node.
+					switch method {
+					case "DELETE":
+						r.name = RevokeMountSessionOperation
+						r.summary = "Revoke an NFS mount session"
+						r.operationID = "revoke-mount-session"
+						r.operationGroup = ""
+						r.pathPattern = "/api/v1/mount-sessions/{mountSessionId}"
+						r.args = args
+						r.count = 1
+						return r, true
+					default:
+						return
+					}
 				}
 
 			}

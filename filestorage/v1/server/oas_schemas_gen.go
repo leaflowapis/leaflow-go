@@ -948,6 +948,182 @@ func (s *FileSystemStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/IssueMountSessionBody
+type IssueMountSessionBody struct {
+	AccessPointID AccessPointId `json:"access_point_id"`
+	// Workload reference for auditing. Authorization comes from the authenticated caller.
+	Subject  string `json:"subject"`
+	ReadOnly bool   `json:"read_only"`
+	// PEM encoded P-256 PKCS#10 signing request.
+	CertificateRequest string `json:"certificate_request"`
+	// Supply only when renewing a session.
+	SessionID OptString `json:"session_id"`
+}
+
+// GetAccessPointID returns the value of AccessPointID.
+func (s *IssueMountSessionBody) GetAccessPointID() AccessPointId {
+	return s.AccessPointID
+}
+
+// GetSubject returns the value of Subject.
+func (s *IssueMountSessionBody) GetSubject() string {
+	return s.Subject
+}
+
+// GetReadOnly returns the value of ReadOnly.
+func (s *IssueMountSessionBody) GetReadOnly() bool {
+	return s.ReadOnly
+}
+
+// GetCertificateRequest returns the value of CertificateRequest.
+func (s *IssueMountSessionBody) GetCertificateRequest() string {
+	return s.CertificateRequest
+}
+
+// GetSessionID returns the value of SessionID.
+func (s *IssueMountSessionBody) GetSessionID() OptString {
+	return s.SessionID
+}
+
+// SetAccessPointID sets the value of AccessPointID.
+func (s *IssueMountSessionBody) SetAccessPointID(val AccessPointId) {
+	s.AccessPointID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *IssueMountSessionBody) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetReadOnly sets the value of ReadOnly.
+func (s *IssueMountSessionBody) SetReadOnly(val bool) {
+	s.ReadOnly = val
+}
+
+// SetCertificateRequest sets the value of CertificateRequest.
+func (s *IssueMountSessionBody) SetCertificateRequest(val string) {
+	s.CertificateRequest = val
+}
+
+// SetSessionID sets the value of SessionID.
+func (s *IssueMountSessionBody) SetSessionID(val OptString) {
+	s.SessionID = val
+}
+
+// Ref: #/components/schemas/MountSession
+type MountSession struct {
+	ID              string    `json:"id"`
+	BindingID       string    `json:"binding_id"`
+	BindingRevision int64     `json:"binding_revision"`
+	Sequence        int64     `json:"sequence"`
+	Address         string    `json:"address"`
+	ServerName      string    `json:"server_name"`
+	ExportPath      string    `json:"export_path"`
+	Certificate     string    `json:"certificate"`
+	RenewAt         time.Time `json:"renew_at"`
+	ExpiresAt       time.Time `json:"expires_at"`
+}
+
+// GetID returns the value of ID.
+func (s *MountSession) GetID() string {
+	return s.ID
+}
+
+// GetBindingID returns the value of BindingID.
+func (s *MountSession) GetBindingID() string {
+	return s.BindingID
+}
+
+// GetBindingRevision returns the value of BindingRevision.
+func (s *MountSession) GetBindingRevision() int64 {
+	return s.BindingRevision
+}
+
+// GetSequence returns the value of Sequence.
+func (s *MountSession) GetSequence() int64 {
+	return s.Sequence
+}
+
+// GetAddress returns the value of Address.
+func (s *MountSession) GetAddress() string {
+	return s.Address
+}
+
+// GetServerName returns the value of ServerName.
+func (s *MountSession) GetServerName() string {
+	return s.ServerName
+}
+
+// GetExportPath returns the value of ExportPath.
+func (s *MountSession) GetExportPath() string {
+	return s.ExportPath
+}
+
+// GetCertificate returns the value of Certificate.
+func (s *MountSession) GetCertificate() string {
+	return s.Certificate
+}
+
+// GetRenewAt returns the value of RenewAt.
+func (s *MountSession) GetRenewAt() time.Time {
+	return s.RenewAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *MountSession) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetID sets the value of ID.
+func (s *MountSession) SetID(val string) {
+	s.ID = val
+}
+
+// SetBindingID sets the value of BindingID.
+func (s *MountSession) SetBindingID(val string) {
+	s.BindingID = val
+}
+
+// SetBindingRevision sets the value of BindingRevision.
+func (s *MountSession) SetBindingRevision(val int64) {
+	s.BindingRevision = val
+}
+
+// SetSequence sets the value of Sequence.
+func (s *MountSession) SetSequence(val int64) {
+	s.Sequence = val
+}
+
+// SetAddress sets the value of Address.
+func (s *MountSession) SetAddress(val string) {
+	s.Address = val
+}
+
+// SetServerName sets the value of ServerName.
+func (s *MountSession) SetServerName(val string) {
+	s.ServerName = val
+}
+
+// SetExportPath sets the value of ExportPath.
+func (s *MountSession) SetExportPath(val string) {
+	s.ExportPath = val
+}
+
+// SetCertificate sets the value of Certificate.
+func (s *MountSession) SetCertificate(val string) {
+	s.Certificate = val
+}
+
+// SetRenewAt sets the value of RenewAt.
+func (s *MountSession) SetRenewAt(val time.Time) {
+	s.RenewAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *MountSession) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
 type MountTargetId string
 
 // Ref: #/components/schemas/MountTargetListResponseBody
@@ -1617,6 +1793,9 @@ func (o OptString) Or(d string) string {
 }
 
 type RegionId string
+
+// RevokeMountSessionAccepted is response for RevokeMountSession operation.
+type RevokeMountSessionAccepted struct{}
 
 type SubnetId string
 

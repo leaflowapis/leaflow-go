@@ -68,6 +68,13 @@ type Handler interface {
 	//
 	// GET /api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}
 	GetMountTarget(ctx context.Context, params GetMountTargetParams) (*MountTargetResource, error)
+	// IssueMountSession implements issue-mount-session operation.
+	//
+	// Submit a fresh certificate request for one access point. Keep the private key on the mounting
+	// device. Renewal retains the original access scope.
+	//
+	// POST /api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}/mount-sessions
+	IssueMountSession(ctx context.Context, req *IssueMountSessionBody, params IssueMountSessionParams) (*MountSession, error)
 	// ListAccessPoints implements list-access-points operation.
 	//
 	// Lists POSIX access points defined inside a file system.
@@ -86,6 +93,12 @@ type Handler interface {
 	//
 	// GET /api/v1/file-systems/{fileSystemId}/mount-targets
 	ListMountTargets(ctx context.Context, params ListMountTargetsParams) (*MountTargetListResponseBody, error)
+	// RevokeMountSession implements revoke-mount-session operation.
+	//
+	// Stop renewals and request termination of open connections.
+	//
+	// DELETE /api/v1/mount-sessions/{mountSessionId}
+	RevokeMountSession(ctx context.Context, params RevokeMountSessionParams) error
 	// UpdateFileSystem implements update-file-system operation.
 	//
 	// Updates display metadata or expands the storage quota of a file system.

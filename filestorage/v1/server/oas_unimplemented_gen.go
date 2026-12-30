@@ -103,6 +103,16 @@ func (UnimplementedHandler) GetMountTarget(ctx context.Context, params GetMountT
 	return r, ht.ErrNotImplemented
 }
 
+// IssueMountSession implements issue-mount-session operation.
+//
+// Submit a fresh certificate request for one access point. Keep the private key on the mounting
+// device. Renewal retains the original access scope.
+//
+// POST /api/v1/file-systems/{fileSystemId}/mount-targets/{mountTargetId}/mount-sessions
+func (UnimplementedHandler) IssueMountSession(ctx context.Context, req *IssueMountSessionBody, params IssueMountSessionParams) (r *MountSession, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ListAccessPoints implements list-access-points operation.
 //
 // Lists POSIX access points defined inside a file system.
@@ -128,6 +138,15 @@ func (UnimplementedHandler) ListFileSystems(ctx context.Context, params ListFile
 // GET /api/v1/file-systems/{fileSystemId}/mount-targets
 func (UnimplementedHandler) ListMountTargets(ctx context.Context, params ListMountTargetsParams) (r *MountTargetListResponseBody, _ error) {
 	return r, ht.ErrNotImplemented
+}
+
+// RevokeMountSession implements revoke-mount-session operation.
+//
+// Stop renewals and request termination of open connections.
+//
+// DELETE /api/v1/mount-sessions/{mountSessionId}
+func (UnimplementedHandler) RevokeMountSession(ctx context.Context, params RevokeMountSessionParams) error {
+	return ht.ErrNotImplemented
 }
 
 // UpdateFileSystem implements update-file-system operation.
