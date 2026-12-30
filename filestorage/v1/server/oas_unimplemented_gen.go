@@ -22,6 +22,15 @@ func (UnimplementedHandler) CreateAccessPoint(ctx context.Context, req *CreateAc
 	return r, ht.ErrNotImplemented
 }
 
+// CreateFileSession implements create-file-session operation.
+//
+// Authorizes a single operation class at the regional HTTPS gateway for this access point.
+//
+// POST /api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}/file-sessions
+func (UnimplementedHandler) CreateFileSession(ctx context.Context, req *CreateFileSessionBody, params CreateFileSessionParams) (r *FileSession, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CreateFileSystem implements create-file-system operation.
 //
 // Creates a new shared NFSv4.1 file system in the selected Location region.

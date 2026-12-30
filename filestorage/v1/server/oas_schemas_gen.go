@@ -288,6 +288,76 @@ func (s *CreateAccessPointRequestBody) SetCreationMode(val OptString) {
 	s.CreationMode = val
 }
 
+// Ref: #/components/schemas/CreateFileSessionBody
+type CreateFileSessionBody struct {
+	Operation CreateFileSessionBodyOperation `json:"operation"`
+}
+
+// GetOperation returns the value of Operation.
+func (s *CreateFileSessionBody) GetOperation() CreateFileSessionBodyOperation {
+	return s.Operation
+}
+
+// SetOperation sets the value of Operation.
+func (s *CreateFileSessionBody) SetOperation(val CreateFileSessionBodyOperation) {
+	s.Operation = val
+}
+
+type CreateFileSessionBodyOperation string
+
+const (
+	CreateFileSessionBodyOperationBrowse   CreateFileSessionBodyOperation = "browse"
+	CreateFileSessionBodyOperationDownload CreateFileSessionBodyOperation = "download"
+	CreateFileSessionBodyOperationWrite    CreateFileSessionBodyOperation = "write"
+	CreateFileSessionBodyOperationDelete   CreateFileSessionBodyOperation = "delete"
+)
+
+// AllValues returns all CreateFileSessionBodyOperation values.
+func (CreateFileSessionBodyOperation) AllValues() []CreateFileSessionBodyOperation {
+	return []CreateFileSessionBodyOperation{
+		CreateFileSessionBodyOperationBrowse,
+		CreateFileSessionBodyOperationDownload,
+		CreateFileSessionBodyOperationWrite,
+		CreateFileSessionBodyOperationDelete,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CreateFileSessionBodyOperation) MarshalText() ([]byte, error) {
+	switch s {
+	case CreateFileSessionBodyOperationBrowse:
+		return []byte(s), nil
+	case CreateFileSessionBodyOperationDownload:
+		return []byte(s), nil
+	case CreateFileSessionBodyOperationWrite:
+		return []byte(s), nil
+	case CreateFileSessionBodyOperationDelete:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CreateFileSessionBodyOperation) UnmarshalText(data []byte) error {
+	switch CreateFileSessionBodyOperation(data) {
+	case CreateFileSessionBodyOperationBrowse:
+		*s = CreateFileSessionBodyOperationBrowse
+		return nil
+	case CreateFileSessionBodyOperationDownload:
+		*s = CreateFileSessionBodyOperationDownload
+		return nil
+	case CreateFileSessionBodyOperationWrite:
+		*s = CreateFileSessionBodyOperationWrite
+		return nil
+	case CreateFileSessionBodyOperationDelete:
+		*s = CreateFileSessionBodyOperationDelete
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/CreateFileSystemRequestBody
 type CreateFileSystemRequestBody struct {
 	RegionID    RegionId  `json:"region_id"`
@@ -566,6 +636,66 @@ func (s *FieldViolation) SetField(val string) {
 // SetReason sets the value of Reason.
 func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
+}
+
+// Ref: #/components/schemas/FileSession
+type FileSession struct {
+	Endpoint string `json:"endpoint"`
+	Token    string `json:"token"`
+	// Current reference amount for one GiB of public download traffic.
+	ReferencePrice OptString `json:"reference_price"`
+	Currency       OptString `json:"currency"`
+	ExpiresAt      time.Time `json:"expires_at"`
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *FileSession) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetToken returns the value of Token.
+func (s *FileSession) GetToken() string {
+	return s.Token
+}
+
+// GetReferencePrice returns the value of ReferencePrice.
+func (s *FileSession) GetReferencePrice() OptString {
+	return s.ReferencePrice
+}
+
+// GetCurrency returns the value of Currency.
+func (s *FileSession) GetCurrency() OptString {
+	return s.Currency
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *FileSession) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *FileSession) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetToken sets the value of Token.
+func (s *FileSession) SetToken(val string) {
+	s.Token = val
+}
+
+// SetReferencePrice sets the value of ReferencePrice.
+func (s *FileSession) SetReferencePrice(val OptString) {
+	s.ReferencePrice = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *FileSession) SetCurrency(val OptString) {
+	s.Currency = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *FileSession) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
 }
 
 type FileSystemId string

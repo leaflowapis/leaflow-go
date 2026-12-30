@@ -95,6 +95,156 @@ func decodeCreateAccessPointParams(args [1]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
+// CreateFileSessionParams is parameters of create-file-session operation.
+type CreateFileSessionParams struct {
+	// File system TypeID.
+	FileSystemId FileSystemId
+	// Access point TypeID.
+	AccessPointId AccessPointId
+}
+
+func unpackCreateFileSessionParams(packed middleware.Parameters) (params CreateFileSessionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "fileSystemId",
+			In:   "path",
+		}
+		params.FileSystemId = packed[key].(FileSystemId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "accessPointId",
+			In:   "path",
+		}
+		params.AccessPointId = packed[key].(AccessPointId)
+	}
+	return params
+}
+
+func decodeCreateFileSessionParams(args [2]string, argsEscaped bool, r *http.Request) (params CreateFileSessionParams, _ error) {
+	// Decode path: fileSystemId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "fileSystemId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotFileSystemIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFileSystemIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.FileSystemId = FileSystemId(paramsDotFileSystemIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.FileSystemId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "fileSystemId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: accessPointId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "accessPointId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotAccessPointIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotAccessPointIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.AccessPointId = AccessPointId(paramsDotAccessPointIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.AccessPointId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "accessPointId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // CreateMountTargetParams is parameters of create-mount-target operation.
 type CreateMountTargetParams struct {
 	// File system TypeID.

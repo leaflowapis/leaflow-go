@@ -282,6 +282,44 @@ func (s *CreateAccessPointRequestBody) Validate() error {
 	return nil
 }
 
+func (s *CreateFileSessionBody) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Operation.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operation",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s CreateFileSessionBodyOperation) Validate() error {
+	switch s {
+	case "browse":
+		return nil
+	case "download":
+		return nil
+	case "write":
+		return nil
+	case "delete":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *CreateFileSystemRequestBody) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer

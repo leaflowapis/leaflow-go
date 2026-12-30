@@ -14,6 +14,12 @@ type Handler interface {
 	//
 	// POST /api/v1/file-systems/{fileSystemId}/access-points
 	CreateAccessPoint(ctx context.Context, req *CreateAccessPointRequestBody, params CreateAccessPointParams) (*AccessPointResource, error)
+	// CreateFileSession implements create-file-session operation.
+	//
+	// Authorizes a single operation class at the regional HTTPS gateway for this access point.
+	//
+	// POST /api/v1/file-systems/{fileSystemId}/access-points/{accessPointId}/file-sessions
+	CreateFileSession(ctx context.Context, req *CreateFileSessionBody, params CreateFileSessionParams) (*FileSession, error)
 	// CreateFileSystem implements create-file-system operation.
 	//
 	// Creates a new shared NFSv4.1 file system in the selected Location region.

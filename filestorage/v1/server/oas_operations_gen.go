@@ -7,6 +7,7 @@ type OperationName = string
 
 const (
 	CreateAccessPointOperation OperationName = "CreateAccessPoint"
+	CreateFileSessionOperation OperationName = "CreateFileSession"
 	CreateFileSystemOperation  OperationName = "CreateFileSystem"
 	CreateMountTargetOperation OperationName = "CreateMountTarget"
 	DeleteAccessPointOperation OperationName = "DeleteAccessPoint"
