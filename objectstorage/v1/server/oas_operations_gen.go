@@ -6,14 +6,17 @@ package objectstoragev1server
 type OperationName = string
 
 const (
-	CreateAccessKeyOperation OperationName = "CreateAccessKey"
-	CreateBucketOperation    OperationName = "CreateBucket"
-	DeleteAccessKeyOperation OperationName = "DeleteAccessKey"
-	DeleteBucketOperation    OperationName = "DeleteBucket"
-	GetAccessKeyOperation    OperationName = "GetAccessKey"
-	GetBucketOperation       OperationName = "GetBucket"
-	ListAccessKeysOperation  OperationName = "ListAccessKeys"
-	ListBucketsOperation     OperationName = "ListBuckets"
-	UpdateAccessKeyOperation OperationName = "UpdateAccessKey"
-	UpdateBucketOperation    OperationName = "UpdateBucket"
+	CreateAccessKeyOperation         OperationName = "CreateAccessKey"
+	CreateBucketOperation            OperationName = "CreateBucket"
+	CreateFileDeleteSessionOperation OperationName = "CreateFileDeleteSession"
+	CreateFileReadSessionOperation   OperationName = "CreateFileReadSession"
+	CreateFileWriteSessionOperation  OperationName = "CreateFileWriteSession"
+	DeleteAccessKeyOperation         OperationName = "DeleteAccessKey"
+	DeleteBucketOperation            OperationName = "DeleteBucket"
+	GetAccessKeyOperation            OperationName = "GetAccessKey"
+	GetBucketOperation               OperationName = "GetBucket"
+	ListAccessKeysOperation          OperationName = "ListAccessKeys"
+	ListBucketsOperation             OperationName = "ListBuckets"
+	UpdateAccessKeyOperation         OperationName = "UpdateAccessKey"
+	UpdateBucketOperation            OperationName = "UpdateBucket"
 )

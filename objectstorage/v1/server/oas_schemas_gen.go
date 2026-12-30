@@ -853,6 +853,47 @@ func (s *FieldViolation) SetReason(val OptString) {
 	s.Reason = val
 }
 
+// Short-lived authorization for the regional file endpoint.
+// Ref: #/components/schemas/FileSession
+type FileSession struct {
+	// HTTPS regional file endpoint.
+	Endpoint string `json:"endpoint"`
+	// Bearer credential for the requested operations.
+	Token string `json:"token"`
+	// Expiration time.
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *FileSession) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetToken returns the value of Token.
+func (s *FileSession) GetToken() string {
+	return s.Token
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *FileSession) GetExpiresAt() time.Time {
+	return s.ExpiresAt
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *FileSession) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetToken sets the value of Token.
+func (s *FileSession) SetToken(val string) {
+	s.Token = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *FileSession) SetExpiresAt(val time.Time) {
+	s.ExpiresAt = val
+}
+
 type NetworkId string
 
 // Merged schema.

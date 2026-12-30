@@ -14,6 +14,249 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// CreateFileDeleteSessionParams is parameters of create-file-delete-session operation.
+type CreateFileDeleteSessionParams struct {
+	// Bucket TypeID.
+	BucketId BucketId
+}
+
+func unpackCreateFileDeleteSessionParams(packed middleware.Parameters) (params CreateFileDeleteSessionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "bucketId",
+			In:   "path",
+		}
+		params.BucketId = packed[key].(BucketId)
+	}
+	return params
+}
+
+func decodeCreateFileDeleteSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateFileDeleteSessionParams, _ error) {
+	// Decode path: bucketId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "bucketId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBucketIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBucketIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BucketId = BucketId(paramsDotBucketIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BucketId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "bucketId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CreateFileReadSessionParams is parameters of create-file-read-session operation.
+type CreateFileReadSessionParams struct {
+	// Bucket TypeID.
+	BucketId BucketId
+}
+
+func unpackCreateFileReadSessionParams(packed middleware.Parameters) (params CreateFileReadSessionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "bucketId",
+			In:   "path",
+		}
+		params.BucketId = packed[key].(BucketId)
+	}
+	return params
+}
+
+func decodeCreateFileReadSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateFileReadSessionParams, _ error) {
+	// Decode path: bucketId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "bucketId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBucketIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBucketIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BucketId = BucketId(paramsDotBucketIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BucketId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "bucketId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// CreateFileWriteSessionParams is parameters of create-file-write-session operation.
+type CreateFileWriteSessionParams struct {
+	// Bucket TypeID.
+	BucketId BucketId
+}
+
+func unpackCreateFileWriteSessionParams(packed middleware.Parameters) (params CreateFileWriteSessionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "bucketId",
+			In:   "path",
+		}
+		params.BucketId = packed[key].(BucketId)
+	}
+	return params
+}
+
+func decodeCreateFileWriteSessionParams(args [1]string, argsEscaped bool, r *http.Request) (params CreateFileWriteSessionParams, _ error) {
+	// Decode path: bucketId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "bucketId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBucketIdVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBucketIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BucketId = BucketId(paramsDotBucketIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BucketId.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "bucketId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // DeleteAccessKeyParams is parameters of delete-access-key operation.
 type DeleteAccessKeyParams struct {
 	// Access key TypeID.

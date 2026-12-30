@@ -44,16 +44,19 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesBearerAuth is a private map storing roles per operation.
 var operationRolesBearerAuth = map[string][]string{
-	CreateAccessKeyOperation: []string{},
-	CreateBucketOperation:    []string{},
-	DeleteAccessKeyOperation: []string{},
-	DeleteBucketOperation:    []string{},
-	GetAccessKeyOperation:    []string{},
-	GetBucketOperation:       []string{},
-	ListAccessKeysOperation:  []string{},
-	ListBucketsOperation:     []string{},
-	UpdateAccessKeyOperation: []string{},
-	UpdateBucketOperation:    []string{},
+	CreateAccessKeyOperation:         []string{},
+	CreateBucketOperation:            []string{},
+	CreateFileDeleteSessionOperation: []string{},
+	CreateFileReadSessionOperation:   []string{},
+	CreateFileWriteSessionOperation:  []string{},
+	DeleteAccessKeyOperation:         []string{},
+	DeleteBucketOperation:            []string{},
+	GetAccessKeyOperation:            []string{},
+	GetBucketOperation:               []string{},
+	ListAccessKeysOperation:          []string{},
+	ListBucketsOperation:             []string{},
+	UpdateAccessKeyOperation:         []string{},
+	UpdateBucketOperation:            []string{},
 }
 
 // GetRolesForBearerAuth returns the required roles for the given operation.

@@ -21,6 +21,24 @@ type Handler interface {
 	//
 	// POST /api/v1/buckets
 	CreateBucket(ctx context.Context, req *CreateBucketRequestBody) (*BucketResource, error)
+	// CreateFileDeleteSession implements create-file-delete-session operation.
+	//
+	// Issues a short-lived credential for one bucket. Send it only to the returned regional endpoint.
+	//
+	// POST /api/v1/buckets/{bucketId}/file-sessions/delete
+	CreateFileDeleteSession(ctx context.Context, params CreateFileDeleteSessionParams) (*FileSession, error)
+	// CreateFileReadSession implements create-file-read-session operation.
+	//
+	// Issues a short-lived credential for one bucket. Send it only to the returned regional endpoint.
+	//
+	// POST /api/v1/buckets/{bucketId}/file-sessions/read
+	CreateFileReadSession(ctx context.Context, params CreateFileReadSessionParams) (*FileSession, error)
+	// CreateFileWriteSession implements create-file-write-session operation.
+	//
+	// Issues a short-lived credential for one bucket. Send it only to the returned regional endpoint.
+	//
+	// POST /api/v1/buckets/{bucketId}/file-sessions/write
+	CreateFileWriteSession(ctx context.Context, params CreateFileWriteSessionParams) (*FileSession, error)
 	// DeleteAccessKey implements delete-access-key operation.
 	//
 	// Revokes and deletes an access key across all regions.

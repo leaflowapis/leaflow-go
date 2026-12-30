@@ -32,6 +32,33 @@ func (UnimplementedHandler) CreateBucket(ctx context.Context, req *CreateBucketR
 	return r, ht.ErrNotImplemented
 }
 
+// CreateFileDeleteSession implements create-file-delete-session operation.
+//
+// Issues a short-lived credential for one bucket. Send it only to the returned regional endpoint.
+//
+// POST /api/v1/buckets/{bucketId}/file-sessions/delete
+func (UnimplementedHandler) CreateFileDeleteSession(ctx context.Context, params CreateFileDeleteSessionParams) (r *FileSession, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateFileReadSession implements create-file-read-session operation.
+//
+// Issues a short-lived credential for one bucket. Send it only to the returned regional endpoint.
+//
+// POST /api/v1/buckets/{bucketId}/file-sessions/read
+func (UnimplementedHandler) CreateFileReadSession(ctx context.Context, params CreateFileReadSessionParams) (r *FileSession, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CreateFileWriteSession implements create-file-write-session operation.
+//
+// Issues a short-lived credential for one bucket. Send it only to the returned regional endpoint.
+//
+// POST /api/v1/buckets/{bucketId}/file-sessions/write
+func (UnimplementedHandler) CreateFileWriteSession(ctx context.Context, params CreateFileWriteSessionParams) (r *FileSession, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // DeleteAccessKey implements delete-access-key operation.
 //
 // Revokes and deletes an access key across all regions.
