@@ -15,8 +15,8 @@ var _ Handler = UnimplementedHandler{}
 
 // CreateAPIKey implements create-api-key operation.
 //
-// Creates a new API key for the E2B-compatible regional API. The plaintext `secret` is returned only
-// once in this creation response and cannot be retrieved again.
+// Use the selected region's `id` from `GET /api/v1/regions`. Save the returned `secret` at creation
+// time. For E2B clients, pair it with the same region's `domain` as `E2B_DOMAIN`.
 //
 // POST /api/v1/api-keys
 func (UnimplementedHandler) CreateAPIKey(ctx context.Context, req *CreateApiKeyRequest) (r *CreateApiKeyResponse, _ error) {
@@ -77,18 +77,7 @@ func (UnimplementedHandler) DisableSandbox(ctx context.Context) error {
 // activation completes immediately.
 //
 // POST /api/v1/enablement
-func (UnimplementedHandler) EnableSandbox(ctx context.Context, req OptEnableSandboxRequest) (r *EnablementResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ExecSandboxCommand implements exec-sandbox-command operation.
-//
-// Convenience endpoint for quick console verification and non-interactive commands. Execution timeout
-// is capped at 60 seconds and combined stdout/stderr output is truncated at 1 MiB. Command arguments
-// and output are never written to audit or service logs.
-//
-// POST /api/v1/sandboxes/{sandboxId}:exec
-func (UnimplementedHandler) ExecSandboxCommand(ctx context.Context, req *ExecSandboxRequest, params ExecSandboxCommandParams) (r *ExecSandboxResponse, _ error) {
+func (UnimplementedHandler) EnableSandbox(ctx context.Context) (r *EnablementResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -167,8 +156,8 @@ func (UnimplementedHandler) GetUsageSummary(ctx context.Context, params GetUsage
 
 // IssueSandboxAccessToken implements issue-sandbox-access-token operation.
 //
-// Mints a short-lived signed ticket bound to this project, region, sandbox, and optional port
-// allow-list for direct browser or client access to exposed sandbox services.
+// Mints a short-lived signed ticket bound to this project, region, sandbox, and a single purpose. Send
+// only this ticket to the regional endpoint. Port restrictions apply to traffic tickets.
 //
 // POST /api/v1/sandboxes/{sandboxId}:issueAccessToken
 func (UnimplementedHandler) IssueSandboxAccessToken(ctx context.Context, req OptIssueSandboxAccessTokenRequest, params IssueSandboxAccessTokenParams) (r *SandboxAccessTokenResource, _ error) {
@@ -177,7 +166,7 @@ func (UnimplementedHandler) IssueSandboxAccessToken(ctx context.Context, req Opt
 
 // ListAPIKeys implements list-api-keys operation.
 //
-// List project Sandbox API keys.
+// Filter by `region_id` to list keys for one region. Omit it to include all regions.
 //
 // GET /api/v1/api-keys
 func (UnimplementedHandler) ListAPIKeys(ctx context.Context, params ListAPIKeysParams) (r *ApiKeyListResponse, _ error) {

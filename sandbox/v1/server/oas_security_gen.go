@@ -51,7 +51,6 @@ var operationRolesBearerAuth = map[string][]string{
 	DeleteTemplateOperation:          []string{},
 	DisableSandboxOperation:          []string{},
 	EnableSandboxOperation:           []string{},
-	ExecSandboxCommandOperation:      []string{},
 	ExtendSandboxOperation:           []string{},
 	GetAPIKeyOperation:               []string{},
 	GetEnablementOperation:           []string{},

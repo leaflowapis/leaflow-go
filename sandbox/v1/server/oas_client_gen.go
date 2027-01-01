@@ -31,8 +31,8 @@ func trimTrailingSlashes(u *url.URL) {
 type Invoker interface {
 	// CreateAPIKey invokes create-api-key operation.
 	//
-	// Creates a new API key for the E2B-compatible regional API. The plaintext `secret` is returned only
-	// once in this creation response and cannot be retrieved again.
+	// Use the selected region's `id` from `GET /api/v1/regions`. Save the returned `secret` at creation
+	// time. For E2B clients, pair it with the same region's `domain` as `E2B_DOMAIN`.
 	//
 	// POST /api/v1/api-keys
 	CreateAPIKey(ctx context.Context, request *CreateApiKeyRequest) (*CreateApiKeyResponse, error)
@@ -75,15 +75,7 @@ type Invoker interface {
 	// activation completes immediately.
 	//
 	// POST /api/v1/enablement
-	EnableSandbox(ctx context.Context, request OptEnableSandboxRequest) (*EnablementResource, error)
-	// ExecSandboxCommand invokes exec-sandbox-command operation.
-	//
-	// Convenience endpoint for quick console verification and non-interactive commands. Execution timeout
-	// is capped at 60 seconds and combined stdout/stderr output is truncated at 1 MiB. Command arguments
-	// and output are never written to audit or service logs.
-	//
-	// POST /api/v1/sandboxes/{sandboxId}:exec
-	ExecSandboxCommand(ctx context.Context, request *ExecSandboxRequest, params ExecSandboxCommandParams) (*ExecSandboxResponse, error)
+	EnableSandbox(ctx context.Context) (*EnablementResource, error)
 	// ExtendSandbox invokes extend-sandbox operation.
 	//
 	// Extend a running sandbox timeout.
@@ -135,14 +127,14 @@ type Invoker interface {
 	GetUsageSummary(ctx context.Context, params GetUsageSummaryParams) (*UsageSummaryResource, error)
 	// IssueSandboxAccessToken invokes issue-sandbox-access-token operation.
 	//
-	// Mints a short-lived signed ticket bound to this project, region, sandbox, and optional port
-	// allow-list for direct browser or client access to exposed sandbox services.
+	// Mints a short-lived signed ticket bound to this project, region, sandbox, and a single purpose. Send
+	// only this ticket to the regional endpoint. Port restrictions apply to traffic tickets.
 	//
 	// POST /api/v1/sandboxes/{sandboxId}:issueAccessToken
 	IssueSandboxAccessToken(ctx context.Context, request OptIssueSandboxAccessTokenRequest, params IssueSandboxAccessTokenParams) (*SandboxAccessTokenResource, error)
 	// ListAPIKeys invokes list-api-keys operation.
 	//
-	// List project Sandbox API keys.
+	// Filter by `region_id` to list keys for one region. Omit it to include all regions.
 	//
 	// GET /api/v1/api-keys
 	ListAPIKeys(ctx context.Context, params ListAPIKeysParams) (*ApiKeyListResponse, error)
@@ -239,8 +231,8 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 
 // CreateAPIKey invokes create-api-key operation.
 //
-// Creates a new API key for the E2B-compatible regional API. The plaintext `secret` is returned only
-// once in this creation response and cannot be retrieved again.
+// Use the selected region's `id` from `GET /api/v1/regions`. Save the returned `secret` at creation
+// time. For E2B clients, pair it with the same region's `domain` as `E2B_DOMAIN`.
 //
 // POST /api/v1/api-keys
 func (c *Client) CreateAPIKey(ctx context.Context, request *CreateApiKeyRequest) (*CreateApiKeyResponse, error) {
@@ -1031,12 +1023,12 @@ func (c *Client) sendDisableSandbox(ctx context.Context) (res *DisableSandboxNoC
 // activation completes immediately.
 //
 // POST /api/v1/enablement
-func (c *Client) EnableSandbox(ctx context.Context, request OptEnableSandboxRequest) (*EnablementResource, error) {
-	res, err := c.sendEnableSandbox(ctx, request)
+func (c *Client) EnableSandbox(ctx context.Context) (*EnablementResource, error) {
+	res, err := c.sendEnableSandbox(ctx)
 	return res, err
 }
 
-func (c *Client) sendEnableSandbox(ctx context.Context, request OptEnableSandboxRequest) (res *EnablementResource, err error) {
+func (c *Client) sendEnableSandbox(ctx context.Context) (res *EnablementResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("enable-sandbox"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -1081,9 +1073,6 @@ func (c *Client) sendEnableSandbox(ctx context.Context, request OptEnableSandbox
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeEnableSandboxRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -1135,152 +1124,6 @@ func (c *Client) sendEnableSandbox(ctx context.Context, request OptEnableSandbox
 
 	stage = "DecodeResponse"
 	result, err := decodeEnableSandboxResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// ExecSandboxCommand invokes exec-sandbox-command operation.
-//
-// Convenience endpoint for quick console verification and non-interactive commands. Execution timeout
-// is capped at 60 seconds and combined stdout/stderr output is truncated at 1 MiB. Command arguments
-// and output are never written to audit or service logs.
-//
-// POST /api/v1/sandboxes/{sandboxId}:exec
-func (c *Client) ExecSandboxCommand(ctx context.Context, request *ExecSandboxRequest, params ExecSandboxCommandParams) (*ExecSandboxResponse, error) {
-	res, err := c.sendExecSandboxCommand(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendExecSandboxCommand(ctx context.Context, request *ExecSandboxRequest, params ExecSandboxCommandParams) (res *ExecSandboxResponse, err error) {
-	// Validate request before sending.
-	if err := func() error {
-		if err := request.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return res, errors.Wrap(err, "validate")
-	}
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("exec-sandbox-command"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/api/v1/sandboxes/{sandboxId}:exec"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, ExecSandboxCommandOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/api/v1/sandboxes/"
-	{
-		// Encode "sandboxId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "sandboxId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			return e.EncodeValue(conv.StringToString(params.SandboxId))
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = ":exec"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeExecSandboxCommandRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, ExecSandboxCommandOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeExecSandboxCommandResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2393,8 +2236,8 @@ func (c *Client) sendGetUsageSummary(ctx context.Context, params GetUsageSummary
 
 // IssueSandboxAccessToken invokes issue-sandbox-access-token operation.
 //
-// Mints a short-lived signed ticket bound to this project, region, sandbox, and optional port
-// allow-list for direct browser or client access to exposed sandbox services.
+// Mints a short-lived signed ticket bound to this project, region, sandbox, and a single purpose. Send
+// only this ticket to the regional endpoint. Port restrictions apply to traffic tickets.
 //
 // POST /api/v1/sandboxes/{sandboxId}:issueAccessToken
 func (c *Client) IssueSandboxAccessToken(ctx context.Context, request OptIssueSandboxAccessTokenRequest, params IssueSandboxAccessTokenParams) (*SandboxAccessTokenResource, error) {
@@ -2545,7 +2388,7 @@ func (c *Client) sendIssueSandboxAccessToken(ctx context.Context, request OptIss
 
 // ListAPIKeys invokes list-api-keys operation.
 //
-// List project Sandbox API keys.
+// Filter by `region_id` to list keys for one region. Omit it to include all regions.
 //
 // GET /api/v1/api-keys
 func (c *Client) ListAPIKeys(ctx context.Context, params ListAPIKeysParams) (*ApiKeyListResponse, error) {
@@ -2597,6 +2440,23 @@ func (c *Client) sendListAPIKeys(ctx context.Context, params ListAPIKeysParams) 
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
+		// Encode "region_id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "region_id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.RegionID.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "status" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "status",
@@ -2607,6 +2467,23 @@ func (c *Client) sendListAPIKeys(ctx context.Context, params ListAPIKeysParams) 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
 			if val, ok := params.Status.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "q" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "q",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Q.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
 			}
 			return nil
 		}); err != nil {

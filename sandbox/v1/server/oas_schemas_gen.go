@@ -17,8 +17,10 @@ func (s *ErrorStatusCode) Error() string {
 
 // Ref: #/components/schemas/ApiKey
 type ApiKey struct {
-	ID         string       `json:"id"`
-	ProjectID  uuid.UUID    `json:"project_id"`
+	ID        string    `json:"id"`
+	ProjectID uuid.UUID `json:"project_id"`
+	// Immutable Region.id for this key. A missing value does not grant cross-region access.
+	RegionID   OptString    `json:"region_id"`
 	Name       string       `json:"name"`
 	KeyPrefix  string       `json:"key_prefix"`
 	LastFour   string       `json:"last_four"`
@@ -38,6 +40,11 @@ func (s *ApiKey) GetID() string {
 // GetProjectID returns the value of ProjectID.
 func (s *ApiKey) GetProjectID() uuid.UUID {
 	return s.ProjectID
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *ApiKey) GetRegionID() OptString {
+	return s.RegionID
 }
 
 // GetName returns the value of Name.
@@ -93,6 +100,11 @@ func (s *ApiKey) SetID(val string) {
 // SetProjectID sets the value of ProjectID.
 func (s *ApiKey) SetProjectID(val uuid.UUID) {
 	s.ProjectID = val
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *ApiKey) SetRegionID(val OptString) {
+	s.RegionID = val
 }
 
 // SetName sets the value of Name.
@@ -250,8 +262,15 @@ func (s *BearerAuth) SetRoles(val []string) {
 
 // Ref: #/components/schemas/CreateApiKeyRequest
 type CreateApiKeyRequest struct {
+	// Selected Region.id (`region_...`). The binding cannot be changed.
+	RegionID  string         `json:"region_id"`
 	Name      string         `json:"name"`
 	ExpiresAt OptNilDateTime `json:"expires_at"`
+}
+
+// GetRegionID returns the value of RegionID.
+func (s *CreateApiKeyRequest) GetRegionID() string {
+	return s.RegionID
 }
 
 // GetName returns the value of Name.
@@ -262,6 +281,11 @@ func (s *CreateApiKeyRequest) GetName() string {
 // GetExpiresAt returns the value of ExpiresAt.
 func (s *CreateApiKeyRequest) GetExpiresAt() OptNilDateTime {
 	return s.ExpiresAt
+}
+
+// SetRegionID sets the value of RegionID.
+func (s *CreateApiKeyRequest) SetRegionID(val string) {
+	s.RegionID = val
 }
 
 // SetName sets the value of Name.
@@ -277,7 +301,7 @@ func (s *CreateApiKeyRequest) SetExpiresAt(val OptNilDateTime) {
 // Ref: #/components/schemas/CreateApiKeyResponse
 type CreateApiKeyResponse struct {
 	APIKey ApiKey `json:"api_key"`
-	// Full API key secret (`sbx_live_...`). Returned only at creation time.
+	// One-time secret for `E2B_API_KEY` or the regional `X-API-Key` header.
 	Secret string `json:"secret"`
 }
 
@@ -306,7 +330,12 @@ type CreateSandboxRequest struct {
 	// Target region identifier (`region_...`).
 	RegionID string `json:"region_id"`
 	// Template identifier (`sbxtpl_...`) or alias (for example, `base` or `code`).
-	Template           string          `json:"template"`
+	Template string `json:"template"`
+	// Online vCPUs. Defaults to the template value. A fixed template accepts only its default.
+	Vcpu OptInt32 `json:"vcpu"`
+	// Total memory in MiB. Defaults to the template value and can grow in 128 MiB steps up to the template
+	// maximum.
+	MemoryMib          OptInt64        `json:"memory_mib"`
 	TimeoutSeconds     OptInt32        `json:"timeout_seconds"`
 	IdleTimeoutSeconds OptInt32        `json:"idle_timeout_seconds"`
 	EgressPolicy       OptEgressPolicy `json:"egress_policy"`
@@ -323,6 +352,16 @@ func (s *CreateSandboxRequest) GetRegionID() string {
 // GetTemplate returns the value of Template.
 func (s *CreateSandboxRequest) GetTemplate() string {
 	return s.Template
+}
+
+// GetVcpu returns the value of Vcpu.
+func (s *CreateSandboxRequest) GetVcpu() OptInt32 {
+	return s.Vcpu
+}
+
+// GetMemoryMib returns the value of MemoryMib.
+func (s *CreateSandboxRequest) GetMemoryMib() OptInt64 {
+	return s.MemoryMib
 }
 
 // GetTimeoutSeconds returns the value of TimeoutSeconds.
@@ -358,6 +397,16 @@ func (s *CreateSandboxRequest) SetRegionID(val string) {
 // SetTemplate sets the value of Template.
 func (s *CreateSandboxRequest) SetTemplate(val string) {
 	s.Template = val
+}
+
+// SetVcpu sets the value of Vcpu.
+func (s *CreateSandboxRequest) SetVcpu(val OptInt32) {
+	s.Vcpu = val
+}
+
+// SetMemoryMib sets the value of MemoryMib.
+func (s *CreateSandboxRequest) SetMemoryMib(val OptInt64) {
+	s.MemoryMib = val
 }
 
 // SetTimeoutSeconds sets the value of TimeoutSeconds.
@@ -410,14 +459,23 @@ func (s *CreateSandboxRequestMetadata) init() CreateSandboxRequestMetadata {
 
 // Ref: #/components/schemas/CreateTemplateRequest
 type CreateTemplateRequest struct {
-	RegionID      string       `json:"region_id"`
-	Alias         string       `json:"alias"`
-	Description   OptString    `json:"description"`
-	SourceImage   string       `json:"source_image"`
-	Vcpu          int32        `json:"vcpu"`
-	MemoryMib     int64        `json:"memory_mib"`
-	DiskGib       int64        `json:"disk_gib"`
-	ExposedPorts  []int32      `json:"exposed_ports"`
+	RegionID    string    `json:"region_id"`
+	Alias       string    `json:"alias"`
+	Description OptString `json:"description"`
+	SourceImage string    `json:"source_image"`
+	Vcpu        int32     `json:"vcpu"`
+	MemoryMib   int64     `json:"memory_mib"`
+	// Maximum vCPUs, at least vcpu and either 1 or even. Omit for fixed CPU sizing.
+	MaxVcpu OptInt32 `json:"max_vcpu"`
+	// Maximum memory in MiB, from memory_mib to four times that value in 128 MiB steps. Omit for fixed
+	// memory.
+	MaxMemoryMib OptInt64 `json:"max_memory_mib"`
+	DiskGib      int64    `json:"disk_gib"`
+	ExposedPorts []int32  `json:"exposed_ports"`
+	// Optional command executed when the sandbox starts.
+	StartCommand OptNilString `json:"start_command"`
+	// Optional command used to check template readiness.
+	ReadyCommand  OptNilString `json:"ready_command"`
 	ReadinessPort OptNilInt32  `json:"readiness_port"`
 	ReadinessPath OptNilString `json:"readiness_path"`
 	// Public IPv4/IPv6 DNS resolvers only; private and link-local addresses are rejected.
@@ -459,6 +517,16 @@ func (s *CreateTemplateRequest) GetMemoryMib() int64 {
 	return s.MemoryMib
 }
 
+// GetMaxVcpu returns the value of MaxVcpu.
+func (s *CreateTemplateRequest) GetMaxVcpu() OptInt32 {
+	return s.MaxVcpu
+}
+
+// GetMaxMemoryMib returns the value of MaxMemoryMib.
+func (s *CreateTemplateRequest) GetMaxMemoryMib() OptInt64 {
+	return s.MaxMemoryMib
+}
+
 // GetDiskGib returns the value of DiskGib.
 func (s *CreateTemplateRequest) GetDiskGib() int64 {
 	return s.DiskGib
@@ -467,6 +535,16 @@ func (s *CreateTemplateRequest) GetDiskGib() int64 {
 // GetExposedPorts returns the value of ExposedPorts.
 func (s *CreateTemplateRequest) GetExposedPorts() []int32 {
 	return s.ExposedPorts
+}
+
+// GetStartCommand returns the value of StartCommand.
+func (s *CreateTemplateRequest) GetStartCommand() OptNilString {
+	return s.StartCommand
+}
+
+// GetReadyCommand returns the value of ReadyCommand.
+func (s *CreateTemplateRequest) GetReadyCommand() OptNilString {
+	return s.ReadyCommand
 }
 
 // GetReadinessPort returns the value of ReadinessPort.
@@ -529,6 +607,16 @@ func (s *CreateTemplateRequest) SetMemoryMib(val int64) {
 	s.MemoryMib = val
 }
 
+// SetMaxVcpu sets the value of MaxVcpu.
+func (s *CreateTemplateRequest) SetMaxVcpu(val OptInt32) {
+	s.MaxVcpu = val
+}
+
+// SetMaxMemoryMib sets the value of MaxMemoryMib.
+func (s *CreateTemplateRequest) SetMaxMemoryMib(val OptInt64) {
+	s.MaxMemoryMib = val
+}
+
 // SetDiskGib sets the value of DiskGib.
 func (s *CreateTemplateRequest) SetDiskGib(val int64) {
 	s.DiskGib = val
@@ -537,6 +625,16 @@ func (s *CreateTemplateRequest) SetDiskGib(val int64) {
 // SetExposedPorts sets the value of ExposedPorts.
 func (s *CreateTemplateRequest) SetExposedPorts(val []int32) {
 	s.ExposedPorts = val
+}
+
+// SetStartCommand sets the value of StartCommand.
+func (s *CreateTemplateRequest) SetStartCommand(val OptNilString) {
+	s.StartCommand = val
+}
+
+// SetReadyCommand sets the value of ReadyCommand.
+func (s *CreateTemplateRequest) SetReadyCommand(val OptNilString) {
+	s.ReadyCommand = val
 }
 
 // SetReadinessPort sets the value of ReadinessPort.
@@ -618,32 +716,6 @@ func (s *EgressPolicy) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Ref: #/components/schemas/EnableSandboxRequest
-type EnableSandboxRequest struct {
-	ReturnURL OptURI `json:"return_url"`
-	CancelURL OptURI `json:"cancel_url"`
-}
-
-// GetReturnURL returns the value of ReturnURL.
-func (s *EnableSandboxRequest) GetReturnURL() OptURI {
-	return s.ReturnURL
-}
-
-// GetCancelURL returns the value of CancelURL.
-func (s *EnableSandboxRequest) GetCancelURL() OptURI {
-	return s.CancelURL
-}
-
-// SetReturnURL sets the value of ReturnURL.
-func (s *EnableSandboxRequest) SetReturnURL(val OptURI) {
-	s.ReturnURL = val
-}
-
-// SetCancelURL sets the value of CancelURL.
-func (s *EnableSandboxRequest) SetCancelURL(val OptURI) {
-	s.CancelURL = val
 }
 
 // Ref: #/components/schemas/Enablement
@@ -1005,115 +1077,6 @@ func (s *ErrorStatusMetadata) init() ErrorStatusMetadata {
 	return m
 }
 
-// Ref: #/components/schemas/ExecSandboxRequest
-type ExecSandboxRequest struct {
-	Command string    `json:"command"`
-	Cwd     OptString `json:"cwd"`
-	// Optional POSIX username to execute the command as (e.g., user or root). Defaults to user when
-	// omitted.
-	User           OptString `json:"user"`
-	TimeoutSeconds OptInt32  `json:"timeout_seconds"`
-}
-
-// GetCommand returns the value of Command.
-func (s *ExecSandboxRequest) GetCommand() string {
-	return s.Command
-}
-
-// GetCwd returns the value of Cwd.
-func (s *ExecSandboxRequest) GetCwd() OptString {
-	return s.Cwd
-}
-
-// GetUser returns the value of User.
-func (s *ExecSandboxRequest) GetUser() OptString {
-	return s.User
-}
-
-// GetTimeoutSeconds returns the value of TimeoutSeconds.
-func (s *ExecSandboxRequest) GetTimeoutSeconds() OptInt32 {
-	return s.TimeoutSeconds
-}
-
-// SetCommand sets the value of Command.
-func (s *ExecSandboxRequest) SetCommand(val string) {
-	s.Command = val
-}
-
-// SetCwd sets the value of Cwd.
-func (s *ExecSandboxRequest) SetCwd(val OptString) {
-	s.Cwd = val
-}
-
-// SetUser sets the value of User.
-func (s *ExecSandboxRequest) SetUser(val OptString) {
-	s.User = val
-}
-
-// SetTimeoutSeconds sets the value of TimeoutSeconds.
-func (s *ExecSandboxRequest) SetTimeoutSeconds(val OptInt32) {
-	s.TimeoutSeconds = val
-}
-
-// Ref: #/components/schemas/ExecSandboxResponse
-type ExecSandboxResponse struct {
-	ExitCode   int32  `json:"exit_code"`
-	Stdout     string `json:"stdout"`
-	Stderr     string `json:"stderr"`
-	DurationMs int64  `json:"duration_ms"`
-	Truncated  bool   `json:"truncated"`
-}
-
-// GetExitCode returns the value of ExitCode.
-func (s *ExecSandboxResponse) GetExitCode() int32 {
-	return s.ExitCode
-}
-
-// GetStdout returns the value of Stdout.
-func (s *ExecSandboxResponse) GetStdout() string {
-	return s.Stdout
-}
-
-// GetStderr returns the value of Stderr.
-func (s *ExecSandboxResponse) GetStderr() string {
-	return s.Stderr
-}
-
-// GetDurationMs returns the value of DurationMs.
-func (s *ExecSandboxResponse) GetDurationMs() int64 {
-	return s.DurationMs
-}
-
-// GetTruncated returns the value of Truncated.
-func (s *ExecSandboxResponse) GetTruncated() bool {
-	return s.Truncated
-}
-
-// SetExitCode sets the value of ExitCode.
-func (s *ExecSandboxResponse) SetExitCode(val int32) {
-	s.ExitCode = val
-}
-
-// SetStdout sets the value of Stdout.
-func (s *ExecSandboxResponse) SetStdout(val string) {
-	s.Stdout = val
-}
-
-// SetStderr sets the value of Stderr.
-func (s *ExecSandboxResponse) SetStderr(val string) {
-	s.Stderr = val
-}
-
-// SetDurationMs sets the value of DurationMs.
-func (s *ExecSandboxResponse) SetDurationMs(val int64) {
-	s.DurationMs = val
-}
-
-// SetTruncated sets the value of Truncated.
-func (s *ExecSandboxResponse) SetTruncated(val bool) {
-	s.Truncated = val
-}
-
 // Ref: #/components/schemas/ExtendSandboxRequest
 type ExtendSandboxRequest struct {
 	TimeoutSeconds int32 `json:"timeout_seconds"`
@@ -1159,8 +1122,15 @@ func (s *FieldViolation) SetReason(val OptString) {
 
 // Ref: #/components/schemas/IssueSandboxAccessTokenRequest
 type IssueSandboxAccessTokenRequest struct {
-	Ports      []int32  `json:"ports"`
-	TTLSeconds OptInt32 `json:"ttl_seconds"`
+	// Authorize application traffic, read-only file access or command execution.
+	Purpose    OptIssueSandboxAccessTokenRequestPurpose `json:"purpose"`
+	Ports      []int32                                  `json:"ports"`
+	TTLSeconds OptInt32                                 `json:"ttl_seconds"`
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *IssueSandboxAccessTokenRequest) GetPurpose() OptIssueSandboxAccessTokenRequestPurpose {
+	return s.Purpose
 }
 
 // GetPorts returns the value of Ports.
@@ -1173,6 +1143,11 @@ func (s *IssueSandboxAccessTokenRequest) GetTTLSeconds() OptInt32 {
 	return s.TTLSeconds
 }
 
+// SetPurpose sets the value of Purpose.
+func (s *IssueSandboxAccessTokenRequest) SetPurpose(val OptIssueSandboxAccessTokenRequestPurpose) {
+	s.Purpose = val
+}
+
 // SetPorts sets the value of Ports.
 func (s *IssueSandboxAccessTokenRequest) SetPorts(val []int32) {
 	s.Ports = val
@@ -1181,6 +1156,55 @@ func (s *IssueSandboxAccessTokenRequest) SetPorts(val []int32) {
 // SetTTLSeconds sets the value of TTLSeconds.
 func (s *IssueSandboxAccessTokenRequest) SetTTLSeconds(val OptInt32) {
 	s.TTLSeconds = val
+}
+
+// Authorize application traffic, read-only file access or command execution.
+type IssueSandboxAccessTokenRequestPurpose string
+
+const (
+	IssueSandboxAccessTokenRequestPurposeTraffic IssueSandboxAccessTokenRequestPurpose = "traffic"
+	IssueSandboxAccessTokenRequestPurposeFiles   IssueSandboxAccessTokenRequestPurpose = "files"
+	IssueSandboxAccessTokenRequestPurposeExec    IssueSandboxAccessTokenRequestPurpose = "exec"
+)
+
+// AllValues returns all IssueSandboxAccessTokenRequestPurpose values.
+func (IssueSandboxAccessTokenRequestPurpose) AllValues() []IssueSandboxAccessTokenRequestPurpose {
+	return []IssueSandboxAccessTokenRequestPurpose{
+		IssueSandboxAccessTokenRequestPurposeTraffic,
+		IssueSandboxAccessTokenRequestPurposeFiles,
+		IssueSandboxAccessTokenRequestPurposeExec,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s IssueSandboxAccessTokenRequestPurpose) MarshalText() ([]byte, error) {
+	switch s {
+	case IssueSandboxAccessTokenRequestPurposeTraffic:
+		return []byte(s), nil
+	case IssueSandboxAccessTokenRequestPurposeFiles:
+		return []byte(s), nil
+	case IssueSandboxAccessTokenRequestPurposeExec:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *IssueSandboxAccessTokenRequestPurpose) UnmarshalText(data []byte) error {
+	switch IssueSandboxAccessTokenRequestPurpose(data) {
+	case IssueSandboxAccessTokenRequestPurposeTraffic:
+		*s = IssueSandboxAccessTokenRequestPurposeTraffic
+		return nil
+	case IssueSandboxAccessTokenRequestPurposeFiles:
+		*s = IssueSandboxAccessTokenRequestPurposeFiles
+		return nil
+	case IssueSandboxAccessTokenRequestPurposeExec:
+		*s = IssueSandboxAccessTokenRequestPurposeExec
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // NewNilDateTime returns new NilDateTime with value set to v.
@@ -1267,51 +1291,6 @@ func (o NilInt32) Get() (v int32, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o NilInt32) Or(d int32) int32 {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSandboxStopReason returns new NilSandboxStopReason with value set to v.
-func NewNilSandboxStopReason(v SandboxStopReason) NilSandboxStopReason {
-	return NilSandboxStopReason{
-		Value: v,
-	}
-}
-
-// NilSandboxStopReason is nullable SandboxStopReason.
-type NilSandboxStopReason struct {
-	Value SandboxStopReason
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSandboxStopReason) SetTo(v SandboxStopReason) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSandboxStopReason) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSandboxStopReason) SetToNull() {
-	o.Null = true
-	var v SandboxStopReason
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSandboxStopReason) Get() (v SandboxStopReason, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSandboxStopReason) Or(d SandboxStopReason) SandboxStopReason {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -1538,6 +1517,52 @@ func (o OptApiKeyStatus) Or(d ApiKeyStatus) ApiKeyStatus {
 	return d
 }
 
+// NewOptBool returns new OptBool with value set to v.
+func NewOptBool(v bool) OptBool {
+	return OptBool{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBool is optional bool.
+type OptBool struct {
+	Value bool
+	Set   bool
+}
+
+// IsSet returns true if OptBool was set.
+func (o OptBool) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBool) Reset() {
+	var v bool
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBool) SetTo(v bool) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBool) Get() (v bool, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBool) Or(d bool) bool {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
 // NewOptCreateSandboxRequestEnvVars returns new OptCreateSandboxRequestEnvVars with value set to v.
 func NewOptCreateSandboxRequestEnvVars(v CreateSandboxRequestEnvVars) OptCreateSandboxRequestEnvVars {
 	return OptCreateSandboxRequestEnvVars{
@@ -1722,52 +1747,6 @@ func (o OptEgressPolicy) Or(d EgressPolicy) EgressPolicy {
 	return d
 }
 
-// NewOptEnableSandboxRequest returns new OptEnableSandboxRequest with value set to v.
-func NewOptEnableSandboxRequest(v EnableSandboxRequest) OptEnableSandboxRequest {
-	return OptEnableSandboxRequest{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptEnableSandboxRequest is optional EnableSandboxRequest.
-type OptEnableSandboxRequest struct {
-	Value EnableSandboxRequest
-	Set   bool
-}
-
-// IsSet returns true if OptEnableSandboxRequest was set.
-func (o OptEnableSandboxRequest) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptEnableSandboxRequest) Reset() {
-	var v EnableSandboxRequest
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptEnableSandboxRequest) SetTo(v EnableSandboxRequest) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptEnableSandboxRequest) Get() (v EnableSandboxRequest, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptEnableSandboxRequest) Or(d EnableSandboxRequest) EnableSandboxRequest {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptErrorStatusMetadata returns new OptErrorStatusMetadata with value set to v.
 func NewOptErrorStatusMetadata(v ErrorStatusMetadata) OptErrorStatusMetadata {
 	return OptErrorStatusMetadata{
@@ -1946,6 +1925,52 @@ func (o OptIssueSandboxAccessTokenRequest) Get() (v IssueSandboxAccessTokenReque
 
 // Or returns value if set, or given parameter if does not.
 func (o OptIssueSandboxAccessTokenRequest) Or(d IssueSandboxAccessTokenRequest) IssueSandboxAccessTokenRequest {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptIssueSandboxAccessTokenRequestPurpose returns new OptIssueSandboxAccessTokenRequestPurpose with value set to v.
+func NewOptIssueSandboxAccessTokenRequestPurpose(v IssueSandboxAccessTokenRequestPurpose) OptIssueSandboxAccessTokenRequestPurpose {
+	return OptIssueSandboxAccessTokenRequestPurpose{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptIssueSandboxAccessTokenRequestPurpose is optional IssueSandboxAccessTokenRequestPurpose.
+type OptIssueSandboxAccessTokenRequestPurpose struct {
+	Value IssueSandboxAccessTokenRequestPurpose
+	Set   bool
+}
+
+// IsSet returns true if OptIssueSandboxAccessTokenRequestPurpose was set.
+func (o OptIssueSandboxAccessTokenRequestPurpose) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptIssueSandboxAccessTokenRequestPurpose) Reset() {
+	var v IssueSandboxAccessTokenRequestPurpose
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptIssueSandboxAccessTokenRequestPurpose) SetTo(v IssueSandboxAccessTokenRequestPurpose) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptIssueSandboxAccessTokenRequestPurpose) Get() (v IssueSandboxAccessTokenRequestPurpose, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptIssueSandboxAccessTokenRequestPurpose) Or(d IssueSandboxAccessTokenRequestPurpose) IssueSandboxAccessTokenRequestPurpose {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -2659,19 +2684,19 @@ func (s *RebuildTemplateRequest) SetRegistryPassword(val OptString) {
 
 // Ref: #/components/schemas/Region
 type Region struct {
-	// Compute region identifier (`region_...`).
+	// Region identifier (`region_...`) used when creating a Sandbox API key.
 	ID          string       `json:"id"`
 	Code        string       `json:"code"`
 	Name        string       `json:"name"`
 	CountryCode string       `json:"country_code"`
 	Status      RegionStatus `json:"status"`
-	// Base URL for E2B SDK and direct regional sandbox API calls.
-	E2bAPIURL url.URL `json:"e2b_api_url"`
-	// Dedicated domain used for exposed sandbox ports (`{port}-{sandboxId}.{sandbox_domain}`).
-	SandboxDomain             string `json:"sandbox_domain"`
-	DefaultIdleTimeoutSeconds int32  `json:"default_idle_timeout_seconds"`
-	MaxLifetimeSeconds        int32  `json:"max_lifetime_seconds"`
-	PausedRetentionSeconds    int32  `json:"paused_retention_seconds"`
+	// Regional runtime base URL (`https://api.{domain}`) for direct HTTP requests.
+	Endpoint OptURI `json:"endpoint"`
+	// Bare host for `E2B_DOMAIN` and exposed ports (`{port}-{sandboxId}.{domain}`).
+	Domain                    OptString `json:"domain"`
+	DefaultIdleTimeoutSeconds int32     `json:"default_idle_timeout_seconds"`
+	MaxLifetimeSeconds        int32     `json:"max_lifetime_seconds"`
+	PausedRetentionSeconds    int32     `json:"paused_retention_seconds"`
 }
 
 // GetID returns the value of ID.
@@ -2699,14 +2724,14 @@ func (s *Region) GetStatus() RegionStatus {
 	return s.Status
 }
 
-// GetE2bAPIURL returns the value of E2bAPIURL.
-func (s *Region) GetE2bAPIURL() url.URL {
-	return s.E2bAPIURL
+// GetEndpoint returns the value of Endpoint.
+func (s *Region) GetEndpoint() OptURI {
+	return s.Endpoint
 }
 
-// GetSandboxDomain returns the value of SandboxDomain.
-func (s *Region) GetSandboxDomain() string {
-	return s.SandboxDomain
+// GetDomain returns the value of Domain.
+func (s *Region) GetDomain() OptString {
+	return s.Domain
 }
 
 // GetDefaultIdleTimeoutSeconds returns the value of DefaultIdleTimeoutSeconds.
@@ -2749,14 +2774,14 @@ func (s *Region) SetStatus(val RegionStatus) {
 	s.Status = val
 }
 
-// SetE2bAPIURL sets the value of E2bAPIURL.
-func (s *Region) SetE2bAPIURL(val url.URL) {
-	s.E2bAPIURL = val
+// SetEndpoint sets the value of Endpoint.
+func (s *Region) SetEndpoint(val OptURI) {
+	s.Endpoint = val
 }
 
-// SetSandboxDomain sets the value of SandboxDomain.
-func (s *Region) SetSandboxDomain(val string) {
-	s.SandboxDomain = val
+// SetDomain sets the value of Domain.
+func (s *Region) SetDomain(val OptString) {
+	s.Domain = val
 }
 
 // SetDefaultIdleTimeoutSeconds sets the value of DefaultIdleTimeoutSeconds.
@@ -2809,7 +2834,7 @@ type RegionStatus string
 
 const (
 	RegionStatusAvailable   RegionStatus = "available"
-	RegionStatusMaintenance RegionStatus = "maintenance"
+	RegionStatusDraining    RegionStatus = "draining"
 	RegionStatusUnavailable RegionStatus = "unavailable"
 )
 
@@ -2817,7 +2842,7 @@ const (
 func (RegionStatus) AllValues() []RegionStatus {
 	return []RegionStatus{
 		RegionStatusAvailable,
-		RegionStatusMaintenance,
+		RegionStatusDraining,
 		RegionStatusUnavailable,
 	}
 }
@@ -2827,7 +2852,7 @@ func (s RegionStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case RegionStatusAvailable:
 		return []byte(s), nil
-	case RegionStatusMaintenance:
+	case RegionStatusDraining:
 		return []byte(s), nil
 	case RegionStatusUnavailable:
 		return []byte(s), nil
@@ -2842,8 +2867,8 @@ func (s *RegionStatus) UnmarshalText(data []byte) error {
 	case RegionStatusAvailable:
 		*s = RegionStatusAvailable
 		return nil
-	case RegionStatusMaintenance:
-		*s = RegionStatusMaintenance
+	case RegionStatusDraining:
+		*s = RegionStatusDraining
 		return nil
 	case RegionStatusUnavailable:
 		*s = RegionStatusUnavailable
@@ -2947,12 +2972,50 @@ func (s *RegionUsageSummary) SetPausedSandboxes(val int32) {
 
 // Ref: #/components/schemas/ResumeSandboxRequest
 type ResumeSandboxRequest struct {
+	// Online vCPUs after resume. Defaults to the paused count, subject to the project limit.
+	Vcpu OptInt32 `json:"vcpu"`
+	// Target memory in MiB. A memory restore may retain more than requested. The response reports the
+	// effective size.
+	MemoryMib OptInt64 `json:"memory_mib"`
+	// Restore the saved process state when available. Set false to boot from the saved filesystem and
+	// discard process state.
+	Memory         OptBool  `json:"memory"`
 	TimeoutSeconds OptInt32 `json:"timeout_seconds"`
+}
+
+// GetVcpu returns the value of Vcpu.
+func (s *ResumeSandboxRequest) GetVcpu() OptInt32 {
+	return s.Vcpu
+}
+
+// GetMemoryMib returns the value of MemoryMib.
+func (s *ResumeSandboxRequest) GetMemoryMib() OptInt64 {
+	return s.MemoryMib
+}
+
+// GetMemory returns the value of Memory.
+func (s *ResumeSandboxRequest) GetMemory() OptBool {
+	return s.Memory
 }
 
 // GetTimeoutSeconds returns the value of TimeoutSeconds.
 func (s *ResumeSandboxRequest) GetTimeoutSeconds() OptInt32 {
 	return s.TimeoutSeconds
+}
+
+// SetVcpu sets the value of Vcpu.
+func (s *ResumeSandboxRequest) SetVcpu(val OptInt32) {
+	s.Vcpu = val
+}
+
+// SetMemoryMib sets the value of MemoryMib.
+func (s *ResumeSandboxRequest) SetMemoryMib(val OptInt64) {
+	s.MemoryMib = val
+}
+
+// SetMemory sets the value of Memory.
+func (s *ResumeSandboxRequest) SetMemory(val OptBool) {
+	s.Memory = val
 }
 
 // SetTimeoutSeconds sets the value of TimeoutSeconds.
@@ -2962,23 +3025,28 @@ func (s *ResumeSandboxRequest) SetTimeoutSeconds(val OptInt32) {
 
 // Ref: #/components/schemas/Sandbox
 type Sandbox struct {
-	ID            string               `json:"id"`
-	ProjectID     uuid.UUID            `json:"project_id"`
-	RegionID      string               `json:"region_id"`
-	RegionCode    string               `json:"region_code"`
-	TemplateID    string               `json:"template_id"`
-	TemplateAlias string               `json:"template_alias"`
-	Status        SandboxStatus        `json:"status"`
-	StopReason    NilSandboxStopReason `json:"stop_reason"`
-	Vcpu          int32                `json:"vcpu"`
-	MemoryMib     int64                `json:"memory_mib"`
-	DiskGib       int64                `json:"disk_gib"`
-	// TCP ports exposed on this sandbox's public hostname (https://-<sandbox_id>.<sandbox_domain>),
-	// snapshotted from the template at creation time.
+	ID            string        `json:"id"`
+	ProjectID     uuid.UUID     `json:"project_id"`
+	RegionID      string        `json:"region_id"`
+	RegionCode    string        `json:"region_code"`
+	TemplateID    string        `json:"template_id"`
+	TemplateAlias string        `json:"template_alias"`
+	Status        SandboxStatus `json:"status"`
+	// Why the sandbox stopped. Common values include `user_killed`, `timeout`, `idle_timeout`,
+	// `max_lifetime`, `quota_exceeded`, `billing_suspended`, `billing_terminated`, `admin_terminated`,
+	// `project_deleted`, `reconciled`, `node_failed`, `create_failed`, `template_build_missing`, and
+	// `no_capacity`. Operator terminations may include a detail suffix, for example
+	// `admin_terminated:<reason>`.
+	StopReason NilString `json:"stop_reason"`
+	Vcpu       int32     `json:"vcpu"`
+	MemoryMib  int64     `json:"memory_mib"`
+	DiskGib    int64     `json:"disk_gib"`
+	// TCP ports exposed on this sandbox's public hostname (https://-<sandbox_id>.), snapshotted from the
+	// template at creation time.
 	ExposedPorts       []int32         `json:"exposed_ports"`
 	EgressPolicy       EgressPolicy    `json:"egress_policy"`
-	SandboxDomain      string          `json:"sandbox_domain"`
-	E2bAPIURL          url.URL         `json:"e2b_api_url"`
+	Domain             OptString       `json:"domain"`
+	Endpoint           OptURI          `json:"endpoint"`
 	Metadata           SandboxMetadata `json:"metadata"`
 	TimeoutSeconds     int32           `json:"timeout_seconds"`
 	IdleTimeoutSeconds int32           `json:"idle_timeout_seconds"`
@@ -3028,7 +3096,7 @@ func (s *Sandbox) GetStatus() SandboxStatus {
 }
 
 // GetStopReason returns the value of StopReason.
-func (s *Sandbox) GetStopReason() NilSandboxStopReason {
+func (s *Sandbox) GetStopReason() NilString {
 	return s.StopReason
 }
 
@@ -3057,14 +3125,14 @@ func (s *Sandbox) GetEgressPolicy() EgressPolicy {
 	return s.EgressPolicy
 }
 
-// GetSandboxDomain returns the value of SandboxDomain.
-func (s *Sandbox) GetSandboxDomain() string {
-	return s.SandboxDomain
+// GetDomain returns the value of Domain.
+func (s *Sandbox) GetDomain() OptString {
+	return s.Domain
 }
 
-// GetE2bAPIURL returns the value of E2bAPIURL.
-func (s *Sandbox) GetE2bAPIURL() url.URL {
-	return s.E2bAPIURL
+// GetEndpoint returns the value of Endpoint.
+func (s *Sandbox) GetEndpoint() OptURI {
+	return s.Endpoint
 }
 
 // GetMetadata returns the value of Metadata.
@@ -3158,7 +3226,7 @@ func (s *Sandbox) SetStatus(val SandboxStatus) {
 }
 
 // SetStopReason sets the value of StopReason.
-func (s *Sandbox) SetStopReason(val NilSandboxStopReason) {
+func (s *Sandbox) SetStopReason(val NilString) {
 	s.StopReason = val
 }
 
@@ -3187,14 +3255,14 @@ func (s *Sandbox) SetEgressPolicy(val EgressPolicy) {
 	s.EgressPolicy = val
 }
 
-// SetSandboxDomain sets the value of SandboxDomain.
-func (s *Sandbox) SetSandboxDomain(val string) {
-	s.SandboxDomain = val
+// SetDomain sets the value of Domain.
+func (s *Sandbox) SetDomain(val OptString) {
+	s.Domain = val
 }
 
-// SetE2bAPIURL sets the value of E2bAPIURL.
-func (s *Sandbox) SetE2bAPIURL(val url.URL) {
-	s.E2bAPIURL = val
+// SetEndpoint sets the value of Endpoint.
+func (s *Sandbox) SetEndpoint(val OptURI) {
+	s.Endpoint = val
 }
 
 // SetMetadata sets the value of Metadata.
@@ -3254,11 +3322,18 @@ func (s *Sandbox) SetUpdatedAt(val time.Time) {
 
 // Ref: #/components/schemas/SandboxAccessToken
 type SandboxAccessToken struct {
+	// Regional runtime API origin for this sandbox.
+	Endpoint  OptURI    `json:"endpoint"`
 	Token     string    `json:"token"`
 	ExpiresAt time.Time `json:"expires_at"`
 	Ports     []int32   `json:"ports"`
 	// Hostname pattern for exposed ports (for example, `{port}-sbx-....sandbox.onleaflow.cloud`).
 	HostTemplate string `json:"host_template"`
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SandboxAccessToken) GetEndpoint() OptURI {
+	return s.Endpoint
 }
 
 // GetToken returns the value of Token.
@@ -3279,6 +3354,11 @@ func (s *SandboxAccessToken) GetPorts() []int32 {
 // GetHostTemplate returns the value of HostTemplate.
 func (s *SandboxAccessToken) GetHostTemplate() string {
 	return s.HostTemplate
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SandboxAccessToken) SetEndpoint(val OptURI) {
+	s.Endpoint = val
 }
 
 // SetToken sets the value of Token.
@@ -3452,97 +3532,6 @@ func (s *SandboxStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// Ref: #/components/schemas/SandboxStopReason
-type SandboxStopReason string
-
-const (
-	SandboxStopReasonUserKilled       SandboxStopReason = "user_killed"
-	SandboxStopReasonTimeout          SandboxStopReason = "timeout"
-	SandboxStopReasonIdleTimeout      SandboxStopReason = "idle_timeout"
-	SandboxStopReasonMaxLifetime      SandboxStopReason = "max_lifetime"
-	SandboxStopReasonQuotaExceeded    SandboxStopReason = "quota_exceeded"
-	SandboxStopReasonBillingSuspended SandboxStopReason = "billing_suspended"
-	SandboxStopReasonAdminTerminated  SandboxStopReason = "admin_terminated"
-	SandboxStopReasonNodeFailed       SandboxStopReason = "node_failed"
-	SandboxStopReasonCreateFailed     SandboxStopReason = "create_failed"
-)
-
-// AllValues returns all SandboxStopReason values.
-func (SandboxStopReason) AllValues() []SandboxStopReason {
-	return []SandboxStopReason{
-		SandboxStopReasonUserKilled,
-		SandboxStopReasonTimeout,
-		SandboxStopReasonIdleTimeout,
-		SandboxStopReasonMaxLifetime,
-		SandboxStopReasonQuotaExceeded,
-		SandboxStopReasonBillingSuspended,
-		SandboxStopReasonAdminTerminated,
-		SandboxStopReasonNodeFailed,
-		SandboxStopReasonCreateFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SandboxStopReason) MarshalText() ([]byte, error) {
-	switch s {
-	case SandboxStopReasonUserKilled:
-		return []byte(s), nil
-	case SandboxStopReasonTimeout:
-		return []byte(s), nil
-	case SandboxStopReasonIdleTimeout:
-		return []byte(s), nil
-	case SandboxStopReasonMaxLifetime:
-		return []byte(s), nil
-	case SandboxStopReasonQuotaExceeded:
-		return []byte(s), nil
-	case SandboxStopReasonBillingSuspended:
-		return []byte(s), nil
-	case SandboxStopReasonAdminTerminated:
-		return []byte(s), nil
-	case SandboxStopReasonNodeFailed:
-		return []byte(s), nil
-	case SandboxStopReasonCreateFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SandboxStopReason) UnmarshalText(data []byte) error {
-	switch SandboxStopReason(data) {
-	case SandboxStopReasonUserKilled:
-		*s = SandboxStopReasonUserKilled
-		return nil
-	case SandboxStopReasonTimeout:
-		*s = SandboxStopReasonTimeout
-		return nil
-	case SandboxStopReasonIdleTimeout:
-		*s = SandboxStopReasonIdleTimeout
-		return nil
-	case SandboxStopReasonMaxLifetime:
-		*s = SandboxStopReasonMaxLifetime
-		return nil
-	case SandboxStopReasonQuotaExceeded:
-		*s = SandboxStopReasonQuotaExceeded
-		return nil
-	case SandboxStopReasonBillingSuspended:
-		*s = SandboxStopReasonBillingSuspended
-		return nil
-	case SandboxStopReasonAdminTerminated:
-		*s = SandboxStopReasonAdminTerminated
-		return nil
-	case SandboxStopReasonNodeFailed:
-		*s = SandboxStopReasonNodeFailed
-		return nil
-	case SandboxStopReasonCreateFailed:
-		*s = SandboxStopReasonCreateFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Ref: #/components/schemas/Template
 type Template struct {
 	ID          string             `json:"id"`
@@ -3562,19 +3551,28 @@ type Template struct {
 	LatestBuildStatus NilTemplateStatus `json:"latest_build_status"`
 	Vcpu              int32             `json:"vcpu"`
 	MemoryMib         int64             `json:"memory_mib"`
-	DiskGib           int64             `json:"disk_gib"`
-	ExposedPorts      []int32           `json:"exposed_ports"`
-	ReadinessPort     NilInt32          `json:"readiness_port"`
-	ReadinessPath     NilString         `json:"readiness_path"`
-	DNSServers        []string          `json:"dns_servers"`
-	EgressPolicy      EgressPolicy      `json:"egress_policy"`
-	Status            TemplateStatus    `json:"status"`
-	BuildProgress     int32             `json:"build_progress"`
-	BuildStartedAt    NilDateTime       `json:"build_started_at"`
-	BuildFinishedAt   NilDateTime       `json:"build_finished_at"`
-	ErrorMessage      NilString         `json:"error_message"`
-	CreatedAt         time.Time         `json:"created_at"`
-	UpdatedAt         time.Time         `json:"updated_at"`
+	// Maximum vCPUs, at least vcpu and either 1 or even. Omit for fixed CPU sizing.
+	MaxVcpu OptInt32 `json:"max_vcpu"`
+	// Maximum memory in MiB, from memory_mib to four times that value in 128 MiB steps. Omit for fixed
+	// memory.
+	MaxMemoryMib OptInt64 `json:"max_memory_mib"`
+	DiskGib      int64    `json:"disk_gib"`
+	ExposedPorts []int32  `json:"exposed_ports"`
+	// Optional command executed when the sandbox starts.
+	StartCommand OptNilString `json:"start_command"`
+	// Optional command used to check template readiness.
+	ReadyCommand    OptNilString   `json:"ready_command"`
+	ReadinessPort   NilInt32       `json:"readiness_port"`
+	ReadinessPath   NilString      `json:"readiness_path"`
+	DNSServers      []string       `json:"dns_servers"`
+	EgressPolicy    EgressPolicy   `json:"egress_policy"`
+	Status          TemplateStatus `json:"status"`
+	BuildProgress   int32          `json:"build_progress"`
+	BuildStartedAt  NilDateTime    `json:"build_started_at"`
+	BuildFinishedAt NilDateTime    `json:"build_finished_at"`
+	ErrorMessage    NilString      `json:"error_message"`
+	CreatedAt       time.Time      `json:"created_at"`
+	UpdatedAt       time.Time      `json:"updated_at"`
 }
 
 // GetID returns the value of ID.
@@ -3647,6 +3645,16 @@ func (s *Template) GetMemoryMib() int64 {
 	return s.MemoryMib
 }
 
+// GetMaxVcpu returns the value of MaxVcpu.
+func (s *Template) GetMaxVcpu() OptInt32 {
+	return s.MaxVcpu
+}
+
+// GetMaxMemoryMib returns the value of MaxMemoryMib.
+func (s *Template) GetMaxMemoryMib() OptInt64 {
+	return s.MaxMemoryMib
+}
+
 // GetDiskGib returns the value of DiskGib.
 func (s *Template) GetDiskGib() int64 {
 	return s.DiskGib
@@ -3655,6 +3663,16 @@ func (s *Template) GetDiskGib() int64 {
 // GetExposedPorts returns the value of ExposedPorts.
 func (s *Template) GetExposedPorts() []int32 {
 	return s.ExposedPorts
+}
+
+// GetStartCommand returns the value of StartCommand.
+func (s *Template) GetStartCommand() OptNilString {
+	return s.StartCommand
+}
+
+// GetReadyCommand returns the value of ReadyCommand.
+func (s *Template) GetReadyCommand() OptNilString {
+	return s.ReadyCommand
 }
 
 // GetReadinessPort returns the value of ReadinessPort.
@@ -3782,6 +3800,16 @@ func (s *Template) SetMemoryMib(val int64) {
 	s.MemoryMib = val
 }
 
+// SetMaxVcpu sets the value of MaxVcpu.
+func (s *Template) SetMaxVcpu(val OptInt32) {
+	s.MaxVcpu = val
+}
+
+// SetMaxMemoryMib sets the value of MaxMemoryMib.
+func (s *Template) SetMaxMemoryMib(val OptInt64) {
+	s.MaxMemoryMib = val
+}
+
 // SetDiskGib sets the value of DiskGib.
 func (s *Template) SetDiskGib(val int64) {
 	s.DiskGib = val
@@ -3790,6 +3818,16 @@ func (s *Template) SetDiskGib(val int64) {
 // SetExposedPorts sets the value of ExposedPorts.
 func (s *Template) SetExposedPorts(val []int32) {
 	s.ExposedPorts = val
+}
+
+// SetStartCommand sets the value of StartCommand.
+func (s *Template) SetStartCommand(val OptNilString) {
+	s.StartCommand = val
+}
+
+// SetReadyCommand sets the value of ReadyCommand.
+func (s *Template) SetReadyCommand(val OptNilString) {
+	s.ReadyCommand = val
 }
 
 // SetReadinessPort sets the value of ReadinessPort.

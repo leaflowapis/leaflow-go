@@ -10,8 +10,8 @@ import (
 type Handler interface {
 	// CreateAPIKey implements create-api-key operation.
 	//
-	// Creates a new API key for the E2B-compatible regional API. The plaintext `secret` is returned only
-	// once in this creation response and cannot be retrieved again.
+	// Use the selected region's `id` from `GET /api/v1/regions`. Save the returned `secret` at creation
+	// time. For E2B clients, pair it with the same region's `domain` as `E2B_DOMAIN`.
 	//
 	// POST /api/v1/api-keys
 	CreateAPIKey(ctx context.Context, req *CreateApiKeyRequest) (*CreateApiKeyResponse, error)
@@ -54,15 +54,7 @@ type Handler interface {
 	// activation completes immediately.
 	//
 	// POST /api/v1/enablement
-	EnableSandbox(ctx context.Context, req OptEnableSandboxRequest) (*EnablementResource, error)
-	// ExecSandboxCommand implements exec-sandbox-command operation.
-	//
-	// Convenience endpoint for quick console verification and non-interactive commands. Execution timeout
-	// is capped at 60 seconds and combined stdout/stderr output is truncated at 1 MiB. Command arguments
-	// and output are never written to audit or service logs.
-	//
-	// POST /api/v1/sandboxes/{sandboxId}:exec
-	ExecSandboxCommand(ctx context.Context, req *ExecSandboxRequest, params ExecSandboxCommandParams) (*ExecSandboxResponse, error)
+	EnableSandbox(ctx context.Context) (*EnablementResource, error)
 	// ExtendSandbox implements extend-sandbox operation.
 	//
 	// Extend a running sandbox timeout.
@@ -114,14 +106,14 @@ type Handler interface {
 	GetUsageSummary(ctx context.Context, params GetUsageSummaryParams) (*UsageSummaryResource, error)
 	// IssueSandboxAccessToken implements issue-sandbox-access-token operation.
 	//
-	// Mints a short-lived signed ticket bound to this project, region, sandbox, and optional port
-	// allow-list for direct browser or client access to exposed sandbox services.
+	// Mints a short-lived signed ticket bound to this project, region, sandbox, and a single purpose. Send
+	// only this ticket to the regional endpoint. Port restrictions apply to traffic tickets.
 	//
 	// POST /api/v1/sandboxes/{sandboxId}:issueAccessToken
 	IssueSandboxAccessToken(ctx context.Context, req OptIssueSandboxAccessTokenRequest, params IssueSandboxAccessTokenParams) (*SandboxAccessTokenResource, error)
 	// ListAPIKeys implements list-api-keys operation.
 	//
-	// List project Sandbox API keys.
+	// Filter by `region_id` to list keys for one region. Omit it to include all regions.
 	//
 	// GET /api/v1/api-keys
 	ListAPIKeys(ctx context.Context, params ListAPIKeysParams) (*ApiKeyListResponse, error)

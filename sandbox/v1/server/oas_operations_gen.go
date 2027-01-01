@@ -13,7 +13,6 @@ const (
 	DeleteTemplateOperation          OperationName = "DeleteTemplate"
 	DisableSandboxOperation          OperationName = "DisableSandbox"
 	EnableSandboxOperation           OperationName = "EnableSandbox"
-	ExecSandboxCommandOperation      OperationName = "ExecSandboxCommand"
 	ExtendSandboxOperation           OperationName = "ExtendSandbox"
 	GetAPIKeyOperation               OperationName = "GetAPIKey"
 	GetEnablementOperation           OperationName = "GetEnablement"
