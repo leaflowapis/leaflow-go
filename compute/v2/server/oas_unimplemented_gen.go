@@ -54,12 +54,11 @@ func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *Attac
 // is not metered.
 //
 // Creation starts once Billing accepts the order: the instance stays `pending` while it is created,
-// then becomes `running`. With automatic checkout, insufficient funds refuse the request and nothing
-// is created. With deferred checkout, the instances stay `pending` until the customer completes
-// checkout in Billing and the order is paid; an expired Checkout Session, or a canceled or expired
-// order, leaves them `failed` with `checkout_expired`, `order_canceled` or `order_expired`. Do not
-// submit another creation request after paying. After an uncertain response, look the Checkout Session
-// up in Billing before submitting again.
+// then becomes `running`. The instances stay `pending` until the customer completes checkout in
+// Billing and the order is paid; an expired Checkout Session, or a canceled or expired order, leaves
+// them `failed` with `checkout_expired`, `order_canceled` or `order_expired`. Do not submit another
+// creation request after paying. After an uncertain response, look the Checkout Session up in Billing
+// before submitting again.
 //
 // The instances are created in the availability zone of their instance type, and the volumes bought
 // with them have to be of volume types of that zone (422 `VOLUME_TYPE_OTHER_AVAILABILITY_ZONE`). The
@@ -68,40 +67,39 @@ func (UnimplementedHandler) AttachInstanceVolume(ctx context.Context, req *Attac
 // `INSTANCE_TYPE_CAPACITY_REACHED` or `VOLUME_TYPE_CAPACITY_REACHED` when what is sold of it is used
 // up, `INSTANCE_TYPE_NO_HOST_ROOM` when no host of the zone can take the machine,
 // `VOLUME_TYPE_NO_POOL_ROOM` when the storage of the zone cannot take the boot volume, and
-// `INTERNET_LINE_EXHAUSTED` when the line of the new elastic IPs has fewer addresses left than
+// `INTERNET_LINE_EXHAUSTED` when the line of the new floating IPs has fewer addresses left than
 // instances. If capacity is full when the order is accepted, the instance is not created, ends
 // `failed` with `provisioning_failed`, and its charge is refunded.
 //
-// Choose an image or existing volume through boot_volume, and exactly one of network_interface_id or
-// subnet_id. Existing network interfaces, boot volumes or elastic IPs require count=1. They are not
-// held while the instance is pending; if one is no longer usable when the order is accepted, the
-// instance ends `failed` with `provisioning_failed`. Any of them, and a private image, may still be
-// being created after its own order was accepted: the instance is created once they exist, and if one
-// of them is not created, the instance ends `failed` with `provisioning_failed` and its part of the
-// order is refunded. One whose purchase still awaits checkout or payment is refused with
-// `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, network interface, or elastic IP
+// Choose an image or existing volume through `boot_volume`. For a new primary port, set `port.type` to
+// `new` and provide `port.subnet_id` and `port.security_group_ids`. To reuse a port, set `port.type`
+// to `existing` and provide `port.port_id`. Reusing a port, boot volume or floating IP requires
+// `count=1`. They are not held while the instance is pending; if one is no longer usable when the
+// order is accepted, the instance ends `failed` with `provisioning_failed`. Any of them, and a private
+// image, may still be being created after its own order was accepted: the instance is created once
+// they exist, and if one of them is not created, the instance ends `failed` with `provisioning_failed`
+// and its part of the order is refunded. One whose purchase still awaits checkout or payment is
+// refused with `COMPUTE_PURCHASE_PENDING`. Referencing an existing boot volume, port, or floating IP
 // managed by another platform service is refused with 409 `VOLUME_LEASED`, `NETWORK_INTERFACE_LEASED`,
-// or `ELASTIC_IP_LEASED`. Image boots require boot_volume; existing volumes retain their own
+// or `ELASTIC_IP_LEASED`. Image boots require `boot_volume`; existing volumes retain their own
 // subscription. Each instance gets its own Billing subscription, with the boot volume, data volumes
-// and elastic IP bought with it as items of it: they renew, renew automatically and expire with the
-// machine as a whole, while each can still be changed or released alone. `checkout.auto_renew` turns
-// automatic renewal on for each machine.
+// and floating IP bought with it as items of it: they renew, renew automatically and expire with the
+// machine as a whole, while each can still be changed or released alone.
 //
-// Instances of one request succeed or fail individually. Each instance, with its boot volume, network
-// interface and elastic IP, is created or fails as a whole. Instances that were created are kept; each
-// failed instance ends `failed` with `provisioning_failed`, its part of the order is refunded, and the
-// order then ends `partially_completed`. An instance is delivered whole or not at all: when the
-// customer cancels any of its order items before the order is accepted, it is not created, its
-// remaining items are canceled and refunded, and it ends `failed` with `order_canceled`. Each instance
-// is named after this request with a number appended.
+// Instances of one request succeed or fail individually. Each instance, with its boot volume, port and
+// floating IP, is created or fails as a whole. Instances that were created are kept; each failed
+// instance ends `failed` with `provisioning_failed`, its part of the order is refunded, and the order
+// then ends `partially_completed`. An instance is delivered whole or not at all: when the customer
+// cancels any of its order items before the order is accepted, it is not created, its remaining items
+// are canceled and refunded, and it ends `failed` with `order_canceled`. Each instance is named after
+// this request with a number appended.
 //
 // The network is checked before the Checkout Session is created, and a request it refuses orders and
-// charges nothing. It is refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE` when the virtual private
-// cloud's `status` is not `available`, `VIRTUAL_PRIVATE_CLOUD_SUBNET_UNAVAILABLE` or
-// `SECURITY_GROUP_UNAVAILABLE` when the subnet or a security group is not ready,
-// `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a security group belongs to another virtual
-// private cloud, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's `status` is not `available`.
-// `metadata` names the resource.
+// charges nothing. It is refused with `VIRTUAL_PRIVATE_CLOUD_UNAVAILABLE` when the network's `status`
+// is not `available`, `VIRTUAL_PRIVATE_CLOUD_SUBNET_UNAVAILABLE` or `SECURITY_GROUP_UNAVAILABLE` when
+// the subnet or a security group is not ready, `SECURITY_GROUP_OTHER_VIRTUAL_PRIVATE_CLOUD` when a
+// security group belongs to another network, and `NETWORK_INTERFACE_UNAVAILABLE` when the port's
+// `status` is not `available`. `metadata` names the resource.
 //
 // Each instance is `pending` from the moment the Checkout Session is created until it is delivered or
 // the checkout or order ends. Every other operation on it is refused with `COMPUTE_RESOURCE_BUSY`
@@ -168,11 +166,10 @@ func (UnimplementedHandler) CreateLaunchTemplateVersion(ctx context.Context, req
 // stored is reported under its region and its `billing_position`: its place among the project's stored
 // private images in the region, counted from the oldest, which moves up whenever an older one is
 // deleted. Billing prices each position, and a position it prices at zero costs nothing; that is how a
-// number of images in each region are free. The image's size does not change what it costs. It is
-// bought through a Billing Checkout Session: automatic checkout completes at once for metered pricing
-// and the image is captured as soon as the order is accepted; with deferred checkout it stays
-// `pending` until the customer completes checkout in Billing. The source and project quotas are
-// checked before the Checkout Session is created, and a refused request creates nothing.
+// number of images in each region are free. The image's size does not change what it costs. Complete
+// the Checkout Session in Billing. Capture starts when Billing accepts the order. The source and
+// project quotas are checked before the Checkout Session is created, and a refused request creates
+// nothing.
 //
 // The image is `pending` from the moment its Checkout Session is created until it is delivered or its
 // checkout or order ends. While its purchase awaits checkout or payment its deletion is refused with
@@ -193,8 +190,8 @@ func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreateP
 // detached and kept. Attached data volumes with `on_instance_release` set to `delete` are deleted with
 // the instance (together with their snapshots); attached data volumes with `on_instance_release` set
 // to `detach` (the default) are detached and kept, and their snapshots and backups are unaffected. The
-// primary network interface is released with the instance when created with it, or detached and kept
-// when an existing interface was supplied.
+// primary port is released with the instance when created with it, or detached and kept when an
+// existing port was supplied.
 //
 // An instance being captured as a private image cannot be released. Wait for the capture to finish, or
 // delete that image first. Refused with 409 `INSTANCE_LEASED` while managed by another platform
@@ -211,7 +208,7 @@ func (UnimplementedHandler) CreatePrivateImage(ctx context.Context, req *CreateP
 // Refused with 422 `BILLING_EARLY_CANCELLATION_DISALLOWED`, `BILLING_REFUND_QUOTA_EXCEEDED`, or
 // `BILLING_COOLING_OFF_QUOTA_EXCEEDED` when Billing disallows early cancellation or the account's
 // refund quota is exceeded; to stop future renewals without canceling early, turn off `auto_renew` on
-// the subscription in Billing. Volumes and elastic IPs kept after the release keep their items, and
+// the subscription in Billing. Volumes and floating IPs kept after the release keep their items, and
 // the subscription continues with them. Repeating the request while deletion is in progress returns
 // the same `cancellation_id`.
 //
@@ -590,11 +587,11 @@ func (UnimplementedHandler) RebuildInstance(ctx context.Context, req *RebuildIns
 //
 // In rescue mode, everything only the instance's own system can take is refused with 409
 // `INSTANCE_UNRESCUE_REQUIRED`: starting, stopping, rebooting, rebuilding, resetting the password,
-// changing `instance_type_id`, attaching or detaching volumes and network interfaces, capturing a
-// private image and running commands. Leave rescue mode with `:unrescue` first. The console stays
-// available, releasing the instance works as usual, and the instance is charged as when running. A
-// suspension that begins in rescue mode takes the instance out of rescue before stopping it, and
-// starting it again once the suspension ends boots its own system.
+// changing `instance_type_id`, attaching or detaching volumes and ports, capturing a private image and
+// running commands. Leave rescue mode with `:unrescue` first. The console stays available, releasing
+// the instance works as usual, and the instance is charged as when running. A suspension that begins
+// in rescue mode takes the instance out of rescue before stopping it, and starting it again once the
+// suspension ends boots its own system.
 //
 // The rescue environment does not accept passwords. The remote console signs in as `login_username`
 // automatically, and SSH accepts `login_username` with the public keys the instance was created or
@@ -639,9 +636,9 @@ func (UnimplementedHandler) ResetInstancePassword(ctx context.Context, req Passw
 // Its operating system is not booted for the change, and it is still stopped once the change is
 // applied; start it when you are ready. If refused with 409 `INSTANCE_SHELVED`, start the instance
 // once and stop it again. A target type that cannot hold what the instance already uses is refused
-// before anything is ordered: fewer network interfaces than are attached with 409
-// `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer elastic IPs than are associated with 409
-// `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated elastic IP
+// before anything is ordered: fewer ports than are attached with 409
+// `INSTANCE_RESIZE_NETWORK_INTERFACES_EXCEED`, fewer floating IPs than are associated with 409
+// `INSTANCE_RESIZE_ELASTIC_IPS_EXCEED`, and less purchasable bandwidth than an associated floating IP
 // has with 409 `INSTANCE_BANDWIDTH_CEILING` naming it in `metadata.elastic_ip_id`. The request returns
 // 202 with the instance and the Checkout Session for the change, including for metered terms. The
 // instance keeps its usage type and period, priced with the target type's matching option; a target
@@ -676,13 +673,13 @@ func (UnimplementedHandler) ResizeInstance(ctx context.Context, req *ResizeInsta
 //
 // The status therefore answers a different question — did the command run at all. A non-2xx means it
 // did not, and nothing about the instance was changed by this request: it was suspended, not running
-// or had no elastic IP associated; or it refused the platform key; or the connection could not be
+// or had no floating IP associated; or it refused the platform key; or the connection could not be
 // opened. Retrying is meaningful in those cases and is not for a non-zero `exit_code`.
 //
 // Three conditions must hold; the instance is unreachable otherwise:
 //
 //   - it is `running`
-//   - an elastic IP is associated with it, since this endpoint connects over the public internet
+//   - a floating IP is associated with it, since this endpoint connects over the public internet
 //   - its security group permits inbound TCP 22
 //
 // Authentication uses the key the platform attaches to every instance at creation, so nothing has to
@@ -721,15 +718,15 @@ func (UnimplementedHandler) StartInstance(ctx context.Context, params StartInsta
 
 // StopInstance implements stop-instance operation.
 //
-// Shuts the instance down on its host. It keeps its volumes, network interfaces, addresses and quota,
-// and the vCPU and memory of its host stay reserved for it, so it starts again without asking for
-// room. A metered instance keeps being charged for compute while stopped; its volumes and elastic IPs
-// are charged as always. An instance stopped by a suspension, for non-payment or by the platform, is
-// not charged for compute while the suspension lasts. It is `stopping` until it is stopped. Stopping a
-// stopped instance changes nothing.
+// Shuts the instance down on its host. It keeps its volumes, ports, addresses and quota, and the vCPU
+// and memory of its host stay reserved for it, so it starts again without asking for room. A metered
+// instance keeps being charged for compute while stopped; its volumes and floating IPs are charged as
+// always. An instance stopped by a suspension, for non-payment or by the platform, is not charged for
+// compute while the suspension lasts. It is `stopping` until it is stopped. Stopping a stopped
+// instance changes nothing.
 //
 // Resizing is done on a stopped instance and only then. A stopped instance can also be rebuilt and
-// have network interfaces and volumes attached and detached; rescuing it needs it running.
+// have ports and volumes attached and detached; rescuing it needs it running.
 //
 // Refused with 409 `INSTANCE_LEASED` while managed by another platform service.
 //

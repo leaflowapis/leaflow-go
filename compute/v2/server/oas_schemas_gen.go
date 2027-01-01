@@ -435,10 +435,10 @@ func (s *ConsoleResponseBody) SetConsoleURL(val string) {
 
 // Every part a launch template can describe may come from `launch_template` instead: a part given here
 // overrides the template's, and `data_volumes`, when given, replaces the template's list. After that
-// the instance type, the boot volume and the network interface are required, each refused with 422
+// the instance type, the boot volume and the port are required, each refused with 422
 // `INSTANCE_CREATE_INVALID` naming the field when neither gives it.
 //
-// Every newly purchased component (compute capacity, boot volume, data volume and elastic IP network)
+// Every newly purchased component (compute capacity, boot volume, data volume and floating IP)
 // requires its own `billing.price_id` from that component's Billing plan. Billing checks subscription
 // compatibility; price IDs are never inherited between components.
 // Ref: #/components/schemas/CreateInstanceRequestBody
@@ -644,10 +644,9 @@ type CreateInstanceResponseBody struct {
 	// One instance per requested instance, in request order. Their IDs stay the same through checkout and
 	// creation.
 	Instances []Instance `json:"instances"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
+	// The Checkout Session to complete in Billing.
 	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
+	// The Billing order ID, null until checkout completes.
 	OrderID NilUUID `json:"order_id"`
 	// Generated login password, returned only by this response. Null when no password was generated.
 	Password NilString `json:"password"`
@@ -800,10 +799,9 @@ func (s *CreatePrivateImageRequestBody) SetName(val string) {
 // Ref: #/components/schemas/CreatePrivateImageResponseBody
 type CreatePrivateImageResponseBody struct {
 	PrivateImage PrivateImageResource `json:"private_image"`
-	// The Billing Checkout Session of this purchase. With deferred checkout, the customer completes it in
-	// Billing.
+	// The Checkout Session to complete in Billing.
 	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
+	// The Billing order ID, null until checkout completes.
 	OrderID NilUUID `json:"order_id"`
 }
 
@@ -1628,10 +1626,10 @@ type Instance struct {
 	Image OptNilImageSummary `json:"image"`
 	// The instance type in effect, and the basis for billing.
 	InstanceTypeID InstanceTypeId `json:"instance_type_id"`
-	// IPv6 address of the primary network interface; null when no IPv6 address is assigned. Assigned
-	// automatically to both existing and newly created interfaces when an IPv6 CIDR block is associated
-	// with the virtual private cloud. Disassociating the block removes this address and preserves the IPv4
-	// configuration. The guest operating system must support IPv6 automatic configuration to use it.
+	// IPv6 address of the primary port; null when no IPv6 address is assigned. When the network has an
+	// active IPv6 prefix, Fabric assigns an address from the subnet’s /64 to each port. Detaching the
+	// prefix removes the IPv6 address and preserves the IPv4 configuration. The guest operating system
+	// must support IPv6 automatic configuration to use it.
 	Ipv6Address NilString `json:"ipv6_address"`
 	// Your own classification of this instance, as key-value pairs. Empty when never set.
 	Labels InstanceLabels `json:"labels"`
@@ -1668,7 +1666,7 @@ type Instance struct {
 	OrderID           NilUUID `json:"order_id"`
 	// The Billing order item for this resource.
 	OrderItemID NilUUID `json:"order_item_id"`
-	// The Billing subscription the instance renews under, with the volumes and elastic IP bought with it
+	// The Billing subscription the instance renews under, with the volumes and floating IP bought with it
 	// or for it. Read it in Billing for the term end, automatic renewal and renewal. It may still be
 	// pending; its presence does not imply delivery or metering. Null when no subscription is associated.
 	SubscriptionID NilUUID `json:"subscription_id"`
@@ -2456,8 +2454,8 @@ func (s *InstanceFamilyListResponseBody) SetPagination(val OffsetPagination) {
 	s.Pagination = val
 }
 
-// `new` buys a floating IP in the instance's order; `existing` associates one you already hold. One
-// address is associated with one port, so either creates only one instance.
+// `new` buys a separate floating IP for each instance. `existing` associates the specified floating IP
+// with the primary port and requires `count=1`.
 // Ref: #/components/schemas/InstanceFloatingIp
 // InstanceFloatingIp represents sum type.
 type InstanceFloatingIp struct {
@@ -8726,10 +8724,9 @@ func (s *ResizeInstanceRequestBody) SetInstanceTypeID(val InstanceTypeId) {
 // Ref: #/components/schemas/ResizeInstanceResponseBody
 type ResizeInstanceResponseBody struct {
 	Instance Instance `json:"instance"`
-	// The Billing Checkout Session of the purchase. With deferred checkout, the customer completes it in
-	// Billing.
+	// The Checkout Session to complete in Billing.
 	CheckoutSessionID uuid.UUID `json:"checkout_session_id"`
-	// The order created when checkout completes, at once for automatic checkout; null until then.
+	// The Billing order ID, null until checkout completes.
 	OrderID NilUUID `json:"order_id"`
 }
 
