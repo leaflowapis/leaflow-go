@@ -3562,17 +3562,10 @@ func (s *BindHttpRouteRequestTLSMode) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/BindPortForwardRequest
 type BindPortForwardRequest struct {
-	// Optional IP pool identifier.
-	IPPoolID        OptString                           `json:"ip_pool_id"`
-	TargetPort      OptInt                              `json:"target_port"`
-	LbStrategy      OptBindPortForwardRequestLbStrategy `json:"lb_strategy"`
-	PreferredPort   OptInt                              `json:"preferred_port"`
-	AdditionalProps BindPortForwardRequestAdditional
-}
-
-// GetIPPoolID returns the value of IPPoolID.
-func (s *BindPortForwardRequest) GetIPPoolID() OptString {
-	return s.IPPoolID
+	TargetPort   OptInt                              `json:"target_port"`
+	AllowedCidrs []string                            `json:"allowed_cidrs"`
+	TCPOnly      OptBool                             `json:"tcp_only"`
+	LbStrategy   OptBindPortForwardRequestLbStrategy `json:"lb_strategy"`
 }
 
 // GetTargetPort returns the value of TargetPort.
@@ -3580,24 +3573,19 @@ func (s *BindPortForwardRequest) GetTargetPort() OptInt {
 	return s.TargetPort
 }
 
+// GetAllowedCidrs returns the value of AllowedCidrs.
+func (s *BindPortForwardRequest) GetAllowedCidrs() []string {
+	return s.AllowedCidrs
+}
+
+// GetTCPOnly returns the value of TCPOnly.
+func (s *BindPortForwardRequest) GetTCPOnly() OptBool {
+	return s.TCPOnly
+}
+
 // GetLbStrategy returns the value of LbStrategy.
 func (s *BindPortForwardRequest) GetLbStrategy() OptBindPortForwardRequestLbStrategy {
 	return s.LbStrategy
-}
-
-// GetPreferredPort returns the value of PreferredPort.
-func (s *BindPortForwardRequest) GetPreferredPort() OptInt {
-	return s.PreferredPort
-}
-
-// GetAdditionalProps returns the value of AdditionalProps.
-func (s *BindPortForwardRequest) GetAdditionalProps() BindPortForwardRequestAdditional {
-	return s.AdditionalProps
-}
-
-// SetIPPoolID sets the value of IPPoolID.
-func (s *BindPortForwardRequest) SetIPPoolID(val OptString) {
-	s.IPPoolID = val
 }
 
 // SetTargetPort sets the value of TargetPort.
@@ -3605,30 +3593,19 @@ func (s *BindPortForwardRequest) SetTargetPort(val OptInt) {
 	s.TargetPort = val
 }
 
+// SetAllowedCidrs sets the value of AllowedCidrs.
+func (s *BindPortForwardRequest) SetAllowedCidrs(val []string) {
+	s.AllowedCidrs = val
+}
+
+// SetTCPOnly sets the value of TCPOnly.
+func (s *BindPortForwardRequest) SetTCPOnly(val OptBool) {
+	s.TCPOnly = val
+}
+
 // SetLbStrategy sets the value of LbStrategy.
 func (s *BindPortForwardRequest) SetLbStrategy(val OptBindPortForwardRequestLbStrategy) {
 	s.LbStrategy = val
-}
-
-// SetPreferredPort sets the value of PreferredPort.
-func (s *BindPortForwardRequest) SetPreferredPort(val OptInt) {
-	s.PreferredPort = val
-}
-
-// SetAdditionalProps sets the value of AdditionalProps.
-func (s *BindPortForwardRequest) SetAdditionalProps(val BindPortForwardRequestAdditional) {
-	s.AdditionalProps = val
-}
-
-type BindPortForwardRequestAdditional map[string]jx.Raw
-
-func (s *BindPortForwardRequestAdditional) init() BindPortForwardRequestAdditional {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
 }
 
 type BindPortForwardRequestLbStrategy string
@@ -7445,31 +7422,22 @@ func (s *CreatePodRequestRestartPolicy) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/CreatePortForwardRequest
 type CreatePortForwardRequest struct {
-	// Target resource type when used through the collection endpoint.
-	TargetType OptCreatePortForwardRequestTargetType `json:"target_type"`
-	// Target resource identifier when used through the collection endpoint.
-	TargetID OptString `json:"target_id"`
-	// Optional IP pool identifier.
-	IPPoolID        OptString                             `json:"ip_pool_id"`
-	TargetPort      int                                   `json:"target_port"`
-	LbStrategy      OptCreatePortForwardRequestLbStrategy `json:"lb_strategy"`
-	PreferredPort   OptInt                                `json:"preferred_port"`
-	AdditionalProps CreatePortForwardRequestAdditional
+	TargetType   CreatePortForwardRequestTargetType    `json:"target_type"`
+	TargetID     string                                `json:"target_id"`
+	TargetPort   int                                   `json:"target_port"`
+	AllowedCidrs []string                              `json:"allowed_cidrs"`
+	TCPOnly      OptBool                               `json:"tcp_only"`
+	LbStrategy   OptCreatePortForwardRequestLbStrategy `json:"lb_strategy"`
 }
 
 // GetTargetType returns the value of TargetType.
-func (s *CreatePortForwardRequest) GetTargetType() OptCreatePortForwardRequestTargetType {
+func (s *CreatePortForwardRequest) GetTargetType() CreatePortForwardRequestTargetType {
 	return s.TargetType
 }
 
 // GetTargetID returns the value of TargetID.
-func (s *CreatePortForwardRequest) GetTargetID() OptString {
+func (s *CreatePortForwardRequest) GetTargetID() string {
 	return s.TargetID
-}
-
-// GetIPPoolID returns the value of IPPoolID.
-func (s *CreatePortForwardRequest) GetIPPoolID() OptString {
-	return s.IPPoolID
 }
 
 // GetTargetPort returns the value of TargetPort.
@@ -7477,34 +7445,29 @@ func (s *CreatePortForwardRequest) GetTargetPort() int {
 	return s.TargetPort
 }
 
+// GetAllowedCidrs returns the value of AllowedCidrs.
+func (s *CreatePortForwardRequest) GetAllowedCidrs() []string {
+	return s.AllowedCidrs
+}
+
+// GetTCPOnly returns the value of TCPOnly.
+func (s *CreatePortForwardRequest) GetTCPOnly() OptBool {
+	return s.TCPOnly
+}
+
 // GetLbStrategy returns the value of LbStrategy.
 func (s *CreatePortForwardRequest) GetLbStrategy() OptCreatePortForwardRequestLbStrategy {
 	return s.LbStrategy
 }
 
-// GetPreferredPort returns the value of PreferredPort.
-func (s *CreatePortForwardRequest) GetPreferredPort() OptInt {
-	return s.PreferredPort
-}
-
-// GetAdditionalProps returns the value of AdditionalProps.
-func (s *CreatePortForwardRequest) GetAdditionalProps() CreatePortForwardRequestAdditional {
-	return s.AdditionalProps
-}
-
 // SetTargetType sets the value of TargetType.
-func (s *CreatePortForwardRequest) SetTargetType(val OptCreatePortForwardRequestTargetType) {
+func (s *CreatePortForwardRequest) SetTargetType(val CreatePortForwardRequestTargetType) {
 	s.TargetType = val
 }
 
 // SetTargetID sets the value of TargetID.
-func (s *CreatePortForwardRequest) SetTargetID(val OptString) {
+func (s *CreatePortForwardRequest) SetTargetID(val string) {
 	s.TargetID = val
-}
-
-// SetIPPoolID sets the value of IPPoolID.
-func (s *CreatePortForwardRequest) SetIPPoolID(val OptString) {
-	s.IPPoolID = val
 }
 
 // SetTargetPort sets the value of TargetPort.
@@ -7512,30 +7475,19 @@ func (s *CreatePortForwardRequest) SetTargetPort(val int) {
 	s.TargetPort = val
 }
 
+// SetAllowedCidrs sets the value of AllowedCidrs.
+func (s *CreatePortForwardRequest) SetAllowedCidrs(val []string) {
+	s.AllowedCidrs = val
+}
+
+// SetTCPOnly sets the value of TCPOnly.
+func (s *CreatePortForwardRequest) SetTCPOnly(val OptBool) {
+	s.TCPOnly = val
+}
+
 // SetLbStrategy sets the value of LbStrategy.
 func (s *CreatePortForwardRequest) SetLbStrategy(val OptCreatePortForwardRequestLbStrategy) {
 	s.LbStrategy = val
-}
-
-// SetPreferredPort sets the value of PreferredPort.
-func (s *CreatePortForwardRequest) SetPreferredPort(val OptInt) {
-	s.PreferredPort = val
-}
-
-// SetAdditionalProps sets the value of AdditionalProps.
-func (s *CreatePortForwardRequest) SetAdditionalProps(val CreatePortForwardRequestAdditional) {
-	s.AdditionalProps = val
-}
-
-type CreatePortForwardRequestAdditional map[string]jx.Raw
-
-func (s *CreatePortForwardRequestAdditional) init() CreatePortForwardRequestAdditional {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
 }
 
 type CreatePortForwardRequestLbStrategy string
@@ -7579,17 +7531,12 @@ func (s *CreatePortForwardRequestLbStrategy) UnmarshalText(data []byte) error {
 	}
 }
 
-// Target resource type when used through the collection endpoint.
 type CreatePortForwardRequestTargetType string
 
 const (
 	CreatePortForwardRequestTargetTypeAgent       CreatePortForwardRequestTargetType = "agent"
 	CreatePortForwardRequestTargetTypeApplication CreatePortForwardRequestTargetType = "application"
-	CreatePortForwardRequestTargetTypeApp         CreatePortForwardRequestTargetType = "app"
-	CreatePortForwardRequestTargetTypeService     CreatePortForwardRequestTargetType = "service"
 	CreatePortForwardRequestTargetTypePod         CreatePortForwardRequestTargetType = "pod"
-	CreatePortForwardRequestTargetTypeReplica     CreatePortForwardRequestTargetType = "replica"
-	CreatePortForwardRequestTargetTypeContainer   CreatePortForwardRequestTargetType = "container"
 )
 
 // AllValues returns all CreatePortForwardRequestTargetType values.
@@ -7597,11 +7544,7 @@ func (CreatePortForwardRequestTargetType) AllValues() []CreatePortForwardRequest
 	return []CreatePortForwardRequestTargetType{
 		CreatePortForwardRequestTargetTypeAgent,
 		CreatePortForwardRequestTargetTypeApplication,
-		CreatePortForwardRequestTargetTypeApp,
-		CreatePortForwardRequestTargetTypeService,
 		CreatePortForwardRequestTargetTypePod,
-		CreatePortForwardRequestTargetTypeReplica,
-		CreatePortForwardRequestTargetTypeContainer,
 	}
 }
 
@@ -7612,15 +7555,7 @@ func (s CreatePortForwardRequestTargetType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case CreatePortForwardRequestTargetTypeApplication:
 		return []byte(s), nil
-	case CreatePortForwardRequestTargetTypeApp:
-		return []byte(s), nil
-	case CreatePortForwardRequestTargetTypeService:
-		return []byte(s), nil
 	case CreatePortForwardRequestTargetTypePod:
-		return []byte(s), nil
-	case CreatePortForwardRequestTargetTypeReplica:
-		return []byte(s), nil
-	case CreatePortForwardRequestTargetTypeContainer:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7636,20 +7571,8 @@ func (s *CreatePortForwardRequestTargetType) UnmarshalText(data []byte) error {
 	case CreatePortForwardRequestTargetTypeApplication:
 		*s = CreatePortForwardRequestTargetTypeApplication
 		return nil
-	case CreatePortForwardRequestTargetTypeApp:
-		*s = CreatePortForwardRequestTargetTypeApp
-		return nil
-	case CreatePortForwardRequestTargetTypeService:
-		*s = CreatePortForwardRequestTargetTypeService
-		return nil
 	case CreatePortForwardRequestTargetTypePod:
 		*s = CreatePortForwardRequestTargetTypePod
-		return nil
-	case CreatePortForwardRequestTargetTypeReplica:
-		*s = CreatePortForwardRequestTargetTypeReplica
-		return nil
-	case CreatePortForwardRequestTargetTypeContainer:
-		*s = CreatePortForwardRequestTargetTypeContainer
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -16009,52 +15932,6 @@ func (o OptCreatePortForwardRequestLbStrategy) Or(d CreatePortForwardRequestLbSt
 	return d
 }
 
-// NewOptCreatePortForwardRequestTargetType returns new OptCreatePortForwardRequestTargetType with value set to v.
-func NewOptCreatePortForwardRequestTargetType(v CreatePortForwardRequestTargetType) OptCreatePortForwardRequestTargetType {
-	return OptCreatePortForwardRequestTargetType{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCreatePortForwardRequestTargetType is optional CreatePortForwardRequestTargetType.
-type OptCreatePortForwardRequestTargetType struct {
-	Value CreatePortForwardRequestTargetType
-	Set   bool
-}
-
-// IsSet returns true if OptCreatePortForwardRequestTargetType was set.
-func (o OptCreatePortForwardRequestTargetType) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCreatePortForwardRequestTargetType) Reset() {
-	var v CreatePortForwardRequestTargetType
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCreatePortForwardRequestTargetType) SetTo(v CreatePortForwardRequestTargetType) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCreatePortForwardRequestTargetType) Get() (v CreatePortForwardRequestTargetType, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCreatePortForwardRequestTargetType) Or(d CreatePortForwardRequestTargetType) CreatePortForwardRequestTargetType {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
 // NewOptDatabaseAccountPrivileges returns new OptDatabaseAccountPrivileges with value set to v.
 func NewOptDatabaseAccountPrivileges(v DatabaseAccountPrivileges) OptDatabaseAccountPrivileges {
 	return OptDatabaseAccountPrivileges{
@@ -19086,15 +18963,17 @@ func (s *PodListAdditional) init() PodListAdditional {
 	return m
 }
 
+// A forwarding rule. Poll by ID while pending or allocated. Use public_endpoint once the listener is
+// active.
 // Ref: #/components/schemas/PortForward
 type PortForward struct {
-	ID                    string                `json:"id"`
-	ProjectID             string                `json:"project_id"`
-	OwnerResourceID       string                `json:"owner_resource_id"`
-	RegionCode            string                `json:"region_code"`
-	IPPoolID              string                `json:"ip_pool_id"`
-	PublicIP              string                `json:"public_ip"`
-	PublicPort            int                   `json:"public_port"`
+	ID              string    `json:"id"`
+	ProjectID       string    `json:"project_id"`
+	OwnerResourceID string    `json:"owner_resource_id"`
+	RegionCode      string    `json:"region_code"`
+	PublicIP        OptString `json:"public_ip"`
+	PublicPort      OptInt    `json:"public_port"`
+	// Public host and port, available after the first successful activation.
 	PublicEndpoint        OptString             `json:"public_endpoint"`
 	TargetPort            int                   `json:"target_port"`
 	AllowedCidrs          []string              `json:"allowed_cidrs"`
@@ -19104,12 +18983,14 @@ type PortForward struct {
 	ReadyEndpointCount    int                   `json:"ready_endpoint_count"`
 	DrainingEndpointCount int                   `json:"draining_endpoint_count"`
 	Enabled               bool                  `json:"enabled"`
-	Status                string                `json:"status"`
-	BytesIn               int64                 `json:"bytes_in"`
-	BytesOut              int64                 `json:"bytes_out"`
-	CreatedAt             time.Time             `json:"created_at"`
-	UpdatedAt             time.Time             `json:"updated_at"`
-	AdditionalProps       PortForwardAdditional
+	// Pending while synchronizing, allocated while awaiting first activation, active once applied, or
+	// suspended.
+	Status          string    `json:"status"`
+	BytesIn         int64     `json:"bytes_in"`
+	BytesOut        int64     `json:"bytes_out"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
+	AdditionalProps PortForwardAdditional
 }
 
 // GetID returns the value of ID.
@@ -19132,18 +19013,13 @@ func (s *PortForward) GetRegionCode() string {
 	return s.RegionCode
 }
 
-// GetIPPoolID returns the value of IPPoolID.
-func (s *PortForward) GetIPPoolID() string {
-	return s.IPPoolID
-}
-
 // GetPublicIP returns the value of PublicIP.
-func (s *PortForward) GetPublicIP() string {
+func (s *PortForward) GetPublicIP() OptString {
 	return s.PublicIP
 }
 
 // GetPublicPort returns the value of PublicPort.
-func (s *PortForward) GetPublicPort() int {
+func (s *PortForward) GetPublicPort() OptInt {
 	return s.PublicPort
 }
 
@@ -19242,18 +19118,13 @@ func (s *PortForward) SetRegionCode(val string) {
 	s.RegionCode = val
 }
 
-// SetIPPoolID sets the value of IPPoolID.
-func (s *PortForward) SetIPPoolID(val string) {
-	s.IPPoolID = val
-}
-
 // SetPublicIP sets the value of PublicIP.
-func (s *PortForward) SetPublicIP(val string) {
+func (s *PortForward) SetPublicIP(val OptString) {
 	s.PublicIP = val
 }
 
 // SetPublicPort sets the value of PublicPort.
-func (s *PortForward) SetPublicPort(val int) {
+func (s *PortForward) SetPublicPort(val OptInt) {
 	s.PublicPort = val
 }
 
@@ -22285,10 +22156,9 @@ func (s *UpdateHttpRouteRequestAdditional) init() UpdateHttpRouteRequestAddition
 
 // Ref: #/components/schemas/UpdatePortForwardRequest
 type UpdatePortForwardRequest struct {
-	TargetPort      OptInt   `json:"target_port"`
-	AllowedCidrs    []string `json:"allowed_cidrs"`
-	Enabled         OptBool  `json:"enabled"`
-	AdditionalProps UpdatePortForwardRequestAdditional
+	TargetPort   OptInt   `json:"target_port"`
+	AllowedCidrs []string `json:"allowed_cidrs"`
+	Enabled      OptBool  `json:"enabled"`
 }
 
 // GetTargetPort returns the value of TargetPort.
@@ -22306,11 +22176,6 @@ func (s *UpdatePortForwardRequest) GetEnabled() OptBool {
 	return s.Enabled
 }
 
-// GetAdditionalProps returns the value of AdditionalProps.
-func (s *UpdatePortForwardRequest) GetAdditionalProps() UpdatePortForwardRequestAdditional {
-	return s.AdditionalProps
-}
-
 // SetTargetPort sets the value of TargetPort.
 func (s *UpdatePortForwardRequest) SetTargetPort(val OptInt) {
 	s.TargetPort = val
@@ -22324,22 +22189,6 @@ func (s *UpdatePortForwardRequest) SetAllowedCidrs(val []string) {
 // SetEnabled sets the value of Enabled.
 func (s *UpdatePortForwardRequest) SetEnabled(val OptBool) {
 	s.Enabled = val
-}
-
-// SetAdditionalProps sets the value of AdditionalProps.
-func (s *UpdatePortForwardRequest) SetAdditionalProps(val UpdatePortForwardRequestAdditional) {
-	s.AdditionalProps = val
-}
-
-type UpdatePortForwardRequestAdditional map[string]jx.Raw
-
-func (s *UpdatePortForwardRequestAdditional) init() UpdatePortForwardRequestAdditional {
-	m := *s
-	if m == nil {
-		m = map[string]jx.Raw{}
-		*s = m
-	}
-	return m
 }
 
 type UploadAgentFileMode string

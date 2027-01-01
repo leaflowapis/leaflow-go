@@ -7490,15 +7490,25 @@ func (s *BindPortForwardRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *BindPortForwardRequest) encodeFields(e *jx.Encoder) {
 	{
-		if s.IPPoolID.Set {
-			e.FieldStart("ip_pool_id")
-			s.IPPoolID.Encode(e)
-		}
-	}
-	{
 		if s.TargetPort.Set {
 			e.FieldStart("target_port")
 			s.TargetPort.Encode(e)
+		}
+	}
+	{
+		if s.AllowedCidrs != nil {
+			e.FieldStart("allowed_cidrs")
+			e.ArrStart()
+			for _, elem := range s.AllowedCidrs {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.TCPOnly.Set {
+			e.FieldStart("tcp_only")
+			s.TCPOnly.Encode(e)
 		}
 	}
 	{
@@ -7507,26 +7517,13 @@ func (s *BindPortForwardRequest) encodeFields(e *jx.Encoder) {
 			s.LbStrategy.Encode(e)
 		}
 	}
-	{
-		if s.PreferredPort.Set {
-			e.FieldStart("preferred_port")
-			s.PreferredPort.Encode(e)
-		}
-	}
-	for k, elem := range s.AdditionalProps {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
 }
 
 var jsonFieldsNameOfBindPortForwardRequest = [4]string{
-	0: "ip_pool_id",
-	1: "target_port",
-	2: "lb_strategy",
-	3: "preferred_port",
+	0: "target_port",
+	1: "allowed_cidrs",
+	2: "tcp_only",
+	3: "lb_strategy",
 }
 
 // Decode decodes BindPortForwardRequest from json.
@@ -7535,20 +7532,9 @@ func (s *BindPortForwardRequest) Decode(d *jx.Decoder) error {
 		return errors.New("invalid: unable to decode BindPortForwardRequest to nil")
 	}
 	s.setDefaults()
-	s.AdditionalProps = map[string]jx.Raw{}
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "ip_pool_id":
-			if err := func() error {
-				s.IPPoolID.Reset()
-				if err := s.IPPoolID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"ip_pool_id\"")
-			}
 		case "target_port":
 			if err := func() error {
 				s.TargetPort.Reset()
@@ -7558,6 +7544,35 @@ func (s *BindPortForwardRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"target_port\"")
+			}
+		case "allowed_cidrs":
+			if err := func() error {
+				s.AllowedCidrs = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedCidrs = append(s.AllowedCidrs, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_cidrs\"")
+			}
+		case "tcp_only":
+			if err := func() error {
+				s.TCPOnly.Reset()
+				if err := s.TCPOnly.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tcp_only\"")
 			}
 		case "lb_strategy":
 			if err := func() error {
@@ -7569,29 +7584,8 @@ func (s *BindPortForwardRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lb_strategy\"")
 			}
-		case "preferred_port":
-			if err := func() error {
-				s.PreferredPort.Reset()
-				if err := s.PreferredPort.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"preferred_port\"")
-			}
 		default:
-			var elem jx.Raw
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				elem = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrapf(err, "decode field %q", k)
-			}
-			s.AdditionalProps[string(k)] = elem
+			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
@@ -7610,64 +7604,6 @@ func (s *BindPortForwardRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *BindPortForwardRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s BindPortForwardRequestAdditional) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s BindPortForwardRequestAdditional) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes BindPortForwardRequestAdditional from json.
-func (s *BindPortForwardRequestAdditional) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode BindPortForwardRequestAdditional to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode BindPortForwardRequestAdditional")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s BindPortForwardRequestAdditional) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *BindPortForwardRequestAdditional) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -15097,26 +15033,32 @@ func (s *CreatePortForwardRequest) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *CreatePortForwardRequest) encodeFields(e *jx.Encoder) {
 	{
-		if s.TargetType.Set {
-			e.FieldStart("target_type")
-			s.TargetType.Encode(e)
-		}
+		e.FieldStart("target_type")
+		s.TargetType.Encode(e)
 	}
 	{
-		if s.TargetID.Set {
-			e.FieldStart("target_id")
-			s.TargetID.Encode(e)
-		}
-	}
-	{
-		if s.IPPoolID.Set {
-			e.FieldStart("ip_pool_id")
-			s.IPPoolID.Encode(e)
-		}
+		e.FieldStart("target_id")
+		e.Str(s.TargetID)
 	}
 	{
 		e.FieldStart("target_port")
 		e.Int(s.TargetPort)
+	}
+	{
+		if s.AllowedCidrs != nil {
+			e.FieldStart("allowed_cidrs")
+			e.ArrStart()
+			for _, elem := range s.AllowedCidrs {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
+		if s.TCPOnly.Set {
+			e.FieldStart("tcp_only")
+			s.TCPOnly.Encode(e)
+		}
 	}
 	{
 		if s.LbStrategy.Set {
@@ -15124,28 +15066,15 @@ func (s *CreatePortForwardRequest) encodeFields(e *jx.Encoder) {
 			s.LbStrategy.Encode(e)
 		}
 	}
-	{
-		if s.PreferredPort.Set {
-			e.FieldStart("preferred_port")
-			s.PreferredPort.Encode(e)
-		}
-	}
-	for k, elem := range s.AdditionalProps {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
 }
 
 var jsonFieldsNameOfCreatePortForwardRequest = [6]string{
 	0: "target_type",
 	1: "target_id",
-	2: "ip_pool_id",
-	3: "target_port",
-	4: "lb_strategy",
-	5: "preferred_port",
+	2: "target_port",
+	3: "allowed_cidrs",
+	4: "tcp_only",
+	5: "lb_strategy",
 }
 
 // Decode decodes CreatePortForwardRequest from json.
@@ -15155,13 +15084,12 @@ func (s *CreatePortForwardRequest) Decode(d *jx.Decoder) error {
 	}
 	var requiredBitSet [1]uint8
 	s.setDefaults()
-	s.AdditionalProps = map[string]jx.Raw{}
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
 		case "target_type":
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				s.TargetType.Reset()
 				if err := s.TargetType.Decode(d); err != nil {
 					return err
 				}
@@ -15170,27 +15098,19 @@ func (s *CreatePortForwardRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"target_type\"")
 			}
 		case "target_id":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.TargetID.Reset()
-				if err := s.TargetID.Decode(d); err != nil {
+				v, err := d.Str()
+				s.TargetID = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"target_id\"")
 			}
-		case "ip_pool_id":
-			if err := func() error {
-				s.IPPoolID.Reset()
-				if err := s.IPPoolID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"ip_pool_id\"")
-			}
 		case "target_port":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int()
 				s.TargetPort = int(v)
@@ -15200,6 +15120,35 @@ func (s *CreatePortForwardRequest) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"target_port\"")
+			}
+		case "allowed_cidrs":
+			if err := func() error {
+				s.AllowedCidrs = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.AllowedCidrs = append(s.AllowedCidrs, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"allowed_cidrs\"")
+			}
+		case "tcp_only":
+			if err := func() error {
+				s.TCPOnly.Reset()
+				if err := s.TCPOnly.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tcp_only\"")
 			}
 		case "lb_strategy":
 			if err := func() error {
@@ -15211,29 +15160,8 @@ func (s *CreatePortForwardRequest) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lb_strategy\"")
 			}
-		case "preferred_port":
-			if err := func() error {
-				s.PreferredPort.Reset()
-				if err := s.PreferredPort.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"preferred_port\"")
-			}
 		default:
-			var elem jx.Raw
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				elem = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrapf(err, "decode field %q", k)
-			}
-			s.AdditionalProps[string(k)] = elem
+			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
@@ -15242,7 +15170,7 @@ func (s *CreatePortForwardRequest) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001000,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -15284,64 +15212,6 @@ func (s *CreatePortForwardRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *CreatePortForwardRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s CreatePortForwardRequestAdditional) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s CreatePortForwardRequestAdditional) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes CreatePortForwardRequestAdditional from json.
-func (s *CreatePortForwardRequestAdditional) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode CreatePortForwardRequestAdditional to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode CreatePortForwardRequestAdditional")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s CreatePortForwardRequestAdditional) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *CreatePortForwardRequestAdditional) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -15406,16 +15276,8 @@ func (s *CreatePortForwardRequestTargetType) Decode(d *jx.Decoder) error {
 		*s = CreatePortForwardRequestTargetTypeAgent
 	case CreatePortForwardRequestTargetTypeApplication:
 		*s = CreatePortForwardRequestTargetTypeApplication
-	case CreatePortForwardRequestTargetTypeApp:
-		*s = CreatePortForwardRequestTargetTypeApp
-	case CreatePortForwardRequestTargetTypeService:
-		*s = CreatePortForwardRequestTargetTypeService
 	case CreatePortForwardRequestTargetTypePod:
 		*s = CreatePortForwardRequestTargetTypePod
-	case CreatePortForwardRequestTargetTypeReplica:
-		*s = CreatePortForwardRequestTargetTypeReplica
-	case CreatePortForwardRequestTargetTypeContainer:
-		*s = CreatePortForwardRequestTargetTypeContainer
 	default:
 		*s = CreatePortForwardRequestTargetType(v)
 	}
@@ -31363,39 +31225,6 @@ func (s *OptCreatePortForwardRequestLbStrategy) UnmarshalJSON(data []byte) error
 	return s.Decode(d)
 }
 
-// Encode encodes CreatePortForwardRequestTargetType as json.
-func (o OptCreatePortForwardRequestTargetType) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes CreatePortForwardRequestTargetType from json.
-func (o *OptCreatePortForwardRequestTargetType) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptCreatePortForwardRequestTargetType to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptCreatePortForwardRequestTargetType) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptCreatePortForwardRequestTargetType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes DatabaseAccountPrivileges as json.
 func (o OptDatabaseAccountPrivileges) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -34071,16 +33900,16 @@ func (s *PortForward) encodeFields(e *jx.Encoder) {
 		e.Str(s.RegionCode)
 	}
 	{
-		e.FieldStart("ip_pool_id")
-		e.Str(s.IPPoolID)
+		if s.PublicIP.Set {
+			e.FieldStart("public_ip")
+			s.PublicIP.Encode(e)
+		}
 	}
 	{
-		e.FieldStart("public_ip")
-		e.Str(s.PublicIP)
-	}
-	{
-		e.FieldStart("public_port")
-		e.Int(s.PublicPort)
+		if s.PublicPort.Set {
+			e.FieldStart("public_port")
+			s.PublicPort.Encode(e)
+		}
 	}
 	{
 		if s.PublicEndpoint.Set {
@@ -34157,28 +33986,27 @@ func (s *PortForward) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfPortForward = [21]string{
+var jsonFieldsNameOfPortForward = [20]string{
 	0:  "id",
 	1:  "project_id",
 	2:  "owner_resource_id",
 	3:  "region_code",
-	4:  "ip_pool_id",
-	5:  "public_ip",
-	6:  "public_port",
-	7:  "public_endpoint",
-	8:  "target_port",
-	9:  "allowed_cidrs",
-	10: "tcp_only",
-	11: "lb_strategy",
-	12: "endpoint_count",
-	13: "ready_endpoint_count",
-	14: "draining_endpoint_count",
-	15: "enabled",
-	16: "status",
-	17: "bytes_in",
-	18: "bytes_out",
-	19: "created_at",
-	20: "updated_at",
+	4:  "public_ip",
+	5:  "public_port",
+	6:  "public_endpoint",
+	7:  "target_port",
+	8:  "allowed_cidrs",
+	9:  "tcp_only",
+	10: "lb_strategy",
+	11: "endpoint_count",
+	12: "ready_endpoint_count",
+	13: "draining_endpoint_count",
+	14: "enabled",
+	15: "status",
+	16: "bytes_in",
+	17: "bytes_out",
+	18: "created_at",
+	19: "updated_at",
 }
 
 // Decode decodes PortForward from json.
@@ -34239,24 +34067,10 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"region_code\"")
 			}
-		case "ip_pool_id":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				v, err := d.Str()
-				s.IPPoolID = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"ip_pool_id\"")
-			}
 		case "public_ip":
-			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				v, err := d.Str()
-				s.PublicIP = string(v)
-				if err != nil {
+				s.PublicIP.Reset()
+				if err := s.PublicIP.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -34264,11 +34078,9 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"public_ip\"")
 			}
 		case "public_port":
-			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				v, err := d.Int()
-				s.PublicPort = int(v)
-				if err != nil {
+				s.PublicPort.Reset()
+				if err := s.PublicPort.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -34286,7 +34098,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"public_endpoint\"")
 			}
 		case "target_port":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int()
 				s.TargetPort = int(v)
@@ -34327,7 +34139,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tcp_only\"")
 			}
 		case "lb_strategy":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.LbStrategy.Decode(d); err != nil {
 					return err
@@ -34337,7 +34149,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lb_strategy\"")
 			}
 		case "endpoint_count":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int()
 				s.EndpointCount = int(v)
@@ -34349,7 +34161,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"endpoint_count\"")
 			}
 		case "ready_endpoint_count":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int()
 				s.ReadyEndpointCount = int(v)
@@ -34361,7 +34173,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"ready_endpoint_count\"")
 			}
 		case "draining_endpoint_count":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int()
 				s.DrainingEndpointCount = int(v)
@@ -34373,7 +34185,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"draining_endpoint_count\"")
 			}
 		case "enabled":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.Enabled = bool(v)
@@ -34385,7 +34197,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
 		case "status":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Status = string(v)
@@ -34397,7 +34209,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "bytes_in":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				v, err := d.Int64()
 				s.BytesIn = int64(v)
@@ -34409,7 +34221,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"bytes_in\"")
 			}
 		case "bytes_out":
-			requiredBitSet[2] |= 1 << 2
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int64()
 				s.BytesOut = int64(v)
@@ -34421,7 +34233,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"bytes_out\"")
 			}
 		case "created_at":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.CreatedAt = v
@@ -34433,7 +34245,7 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"created_at\"")
 			}
 		case "updated_at":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				v, err := json.DecodeDateTime(d)
 				s.UpdatedAt = v
@@ -34465,9 +34277,9 @@ func (s *PortForward) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
-		0b01111111,
-		0b11111001,
-		0b00011111,
+		0b10001111,
+		0b11111100,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -41444,13 +41256,6 @@ func (s *UpdatePortForwardRequest) encodeFields(e *jx.Encoder) {
 			s.Enabled.Encode(e)
 		}
 	}
-	for k, elem := range s.AdditionalProps {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
 }
 
 var jsonFieldsNameOfUpdatePortForwardRequest = [3]string{
@@ -41464,7 +41269,6 @@ func (s *UpdatePortForwardRequest) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode UpdatePortForwardRequest to nil")
 	}
-	s.AdditionalProps = map[string]jx.Raw{}
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -41508,18 +41312,7 @@ func (s *UpdatePortForwardRequest) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"enabled\"")
 			}
 		default:
-			var elem jx.Raw
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				elem = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrapf(err, "decode field %q", k)
-			}
-			s.AdditionalProps[string(k)] = elem
+			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
@@ -41538,64 +41331,6 @@ func (s *UpdatePortForwardRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *UpdatePortForwardRequest) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s UpdatePortForwardRequestAdditional) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields implements json.Marshaler.
-func (s UpdatePortForwardRequestAdditional) encodeFields(e *jx.Encoder) {
-	for k, elem := range s {
-		e.FieldStart(k)
-
-		if len(elem) != 0 {
-			e.Raw(elem)
-		}
-	}
-}
-
-// Decode decodes UpdatePortForwardRequestAdditional from json.
-func (s *UpdatePortForwardRequestAdditional) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode UpdatePortForwardRequestAdditional to nil")
-	}
-	m := s.init()
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		var elem jx.Raw
-		if err := func() error {
-			v, err := d.RawAppend(nil)
-			elem = jx.Raw(v)
-			if err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrapf(err, "decode field %q", k)
-		}
-		m[string(k)] = elem
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode UpdatePortForwardRequestAdditional")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s UpdatePortForwardRequestAdditional) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *UpdatePortForwardRequestAdditional) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -45,6 +45,10 @@ func (s *BindHttpRouteRequest) setDefaults() {
 // setDefaults set default value of fields.
 func (s *BindPortForwardRequest) setDefaults() {
 	{
+		val := bool(false)
+		s.TCPOnly.SetTo(val)
+	}
+	{
 		val := BindPortForwardRequestLbStrategy("p2c")
 		s.LbStrategy.SetTo(val)
 	}
@@ -208,6 +212,10 @@ func (s *CreatePodRequest) setDefaults() {
 
 // setDefaults set default value of fields.
 func (s *CreatePortForwardRequest) setDefaults() {
+	{
+		val := bool(false)
+		s.TCPOnly.SetTo(val)
+	}
 	{
 		val := CreatePortForwardRequestLbStrategy("p2c")
 		s.LbStrategy.SetTo(val)
